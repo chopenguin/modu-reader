@@ -1,0 +1,63 @@
+{
+  "title": "我的小說書庫",
+  "description": "從電腦整理，在任何裝置安靜閱讀。",
+  "chapters": [
+    {
+      "title": "序章　三個人的輕音部",
+      "file": "chapters/00_三個人的輕音部.md"
+    },
+    {
+      "title": "第一章　梓也畢業了",
+      "file": "chapters/01_梓也畢業了.md"
+    },
+    {
+      "title": "第二章　那麼，這次去哪裡？",
+      "file": "chapters/02_那麼這次去哪裡.md"
+    },
+    {
+      "title": "第三章　再次出發",
+      "file": "chapters/03_再次出發.md"
+    },
+    {
+      "title": "第四章　赫爾辛基的放學後時光",
+      "file": "chapters/04_赫爾辛基的放學後時光.md"
+    },
+    {
+      "title": "第五章　前往北方",
+      "file": "chapters/05_前往北方.md"
+    },
+    {
+      "title": "第六章　森林、木屋與永不安靜的人",
+      "file": "chapters/06_森林木屋與永不安靜的人.md"
+    },
+    {
+      "title": "第七章　梓的那一年",
+      "file": "chapters/07_梓的那一年.md"
+    },
+    {
+      "title": "第八章　極光之夜",
+      "file": "chapters/08_極光之夜.md"
+    },
+    {
+      "title": "第九章　回程不是結束",
+      "file": "chapters/09_回程不是結束.md"
+    },
+    {
+      "title": "第十章　日本的九月",
+      "file": "chapters/10_日本的九月.md"
+    },
+    {
+      "title": "第十一章　大學生活前夜",
+      "file": "chapters/11_大學生活前夜.md"
+    },
+    {
+      "title": "第十二章　大學裡的第一首歌",
+      "file": "chapters/12_大學裡的第一首歌.md"
+    },
+    {
+      "title": "尾聲　七個人的下一次旅行",
+      "file": "chapters/Fin_七個人的下一次旅行.md"
+    }
+  ],
+  "updatedAt": "2026-07-25T05:43:19.279Z"
+}
