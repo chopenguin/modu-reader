@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#171816">
+  <title>墨讀｜電腦書庫管理</title>
+  <link rel="icon" href="assets/modu-icon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="admin-body">
+  <div class="admin-shell">
+    <header class="admin-header">
+      <a class="admin-brand" href="index.html"><img src="assets/modu-icon.png" alt=""><span><small>MODU LIBRARY</small><strong>書庫管理</strong></span></a>
+      <div class="admin-header-actions">
+        <span class="save-status" id="saveStatus">尚未選擇資料夾</span>
+        <a class="quiet-button" href="index.html">查看閱讀頁</a>
+        <button class="primary-button" id="chooseFolder">選擇網站資料夾</button>
+      </div>
+    </header>
+
+    <main class="admin-workspace">
+      <aside class="admin-sidebar">
+        <section class="setup-card" id="setupCard">
+          <span class="step-number">01</span>
+          <h1>開啟本機書庫</h1>
+          <p>請選擇最外層的 <code>github-pages-reader</code> 資料夾。瀏覽器只會在你允許後讀寫其中的章節與圖片。</p>
+          <button class="primary-button wide" id="chooseFolderCard">選擇網站資料夾</button>
+        </section>
+
+        <section class="book-controls" id="bookControls" hidden>
+          <label>書庫名稱<input id="bookTitle" maxlength="80"></label>
+          <div class="chapter-heading"><span>章節</span><button id="addChapters">＋ 加入章節</button></div>
+          <input id="chapterFiles" type="file" accept=".md,.markdown,.txt" multiple hidden>
+          <nav class="admin-chapter-list" id="adminChapterList"></nav>
+          <button class="sync-button" id="syncLibrary">重新整理章節清單</button>
+        </section>
+      </aside>
+
+      <section class="editor-panel">
+        <div class="editor-empty" id="editorEmpty">
+          <div class="cursor-illustration"><span></span></div>
+          <h2>在正文任何位置插入圖片</h2>
+          <p id="editorEmptyHint">先選擇網站資料夾，再選擇一個章節。開啟章節後，插圖按鈕會固定顯示在編輯器右上方。</p>
+          <button class="primary-button empty-main-action" id="emptyMainAction">選擇網站資料夾</button>
+          <button class="insert-image-button empty-insert-preview" disabled>＋ 在游標位置插入圖片（選章後啟用）</button>
+        </div>
+
+        <div class="editor-active" id="editorActive" hidden>
+          <div class="editor-toolbar">
+            <div><span class="editor-file-label">正在編輯</span><strong id="editorFileName">—</strong></div>
+            <div class="editor-actions">
+              <button class="insert-image-button" id="insertImage">＋ 在游標位置插入圖片</button>
+              <button class="primary-button" id="saveChapter">儲存章節</button>
+            </div>
+          </div>
+          <input id="imageFile" type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
+          <div class="editor-split">
+            <section class="source-pane">
+              <div class="pane-label"><span>MARKDOWN 正文 · 點一下文字即可放置游標</span><span class="caret-location" id="cursorPosition">游標：第 1 行，第 1 字</span></div>
+              <textarea id="chapterEditor" spellcheck="false" aria-label="Markdown 章節正文"></textarea>
+            </section>
+            <section class="preview-pane">
+              <div class="pane-label"><span>即時預覽</span><span>圖片可點擊放大</span></div>
+              <article class="admin-preview novel-article serif" id="adminPreview"></article>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <dialog class="insert-dialog" id="insertDialog">
+      <div class="dialog-title">
+        <div><span>INSERT IMAGE</span><h2>插入到目前游標位置</h2></div>
+        <button class="icon-button" id="closeInsertDialog">×</button>
+      </div>
+      <div class="dialog-content">
+        <label>圖片說明<input id="imageAlt" maxlength="120" placeholder="例如：雨後的車站月台"></label>
+        <div class="selected-image" id="selectedImage"><span>尚未選擇圖片</span></div>
+        <button class="quiet-button wide" id="pickImage">選擇 JPG、PNG、GIF 或 WebP</button>
+        <p>圖片會複製到 <code>library/images</code>，Markdown 圖片語法會插入游標所在位置，而不是固定放在章節末尾。</p>
+        <button class="primary-button wide" id="confirmInsert" disabled>插入圖片</button>
+      </div>
+    </dialog>
+
+    <div class="admin-toast" id="adminToast" role="status"></div>
+  </div>
+
+  <script src="assets/markdown.js"></script>
+  <script src="assets/admin.js"></script>
+</body>
+</html>

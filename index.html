@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171816">
+  <meta name="description" content="為長篇 Markdown 小說設計的手機閱讀器">
+  <title>墨讀｜我的小說書庫</title>
+  <link rel="icon" href="assets/modu-icon.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="reader-shell" id="readerShell">
+    <div class="reading-progress"><span id="readingProgress"></span></div>
+
+    <aside class="library-panel" id="libraryPanel" aria-label="章節目錄">
+      <div class="library-brand">
+        <img src="assets/modu-icon.png" alt="">
+        <div><span>MODU LIBRARY</span><strong id="libraryTitle">我的小說書庫</strong></div>
+        <button class="icon-button mobile-only" id="closeLibrary" aria-label="關閉目錄">×</button>
+      </div>
+      <div class="library-summary">
+        <p id="libraryDescription">載入書庫中⋯⋯</p>
+        <span id="chapterCount">0 個章節</span>
+      </div>
+      <nav class="chapter-list" id="chapterList">
+        <div class="chapter-skeleton"></div>
+        <div class="chapter-skeleton short"></div>
+        <div class="chapter-skeleton"></div>
+      </nav>
+      <div class="library-footer">
+        <a href="admin.html">電腦管理書庫</a>
+        <span>GitHub Pages</span>
+      </div>
+    </aside>
+
+    <main class="reader-main">
+      <header class="reader-toolbar">
+        <button class="icon-button mobile-only" id="openLibrary" aria-label="開啟目錄"><span class="menu-icon"></span></button>
+        <div class="current-location">
+          <span class="status-dot"></span>
+          <span id="currentChapter">正在開啟書庫</span>
+        </div>
+        <div class="toolbar-actions">
+          <span class="progress-number" id="progressNumber">0%</span>
+          <a class="toolbar-button manage-link" href="admin.html">管理書庫</a>
+          <button class="toolbar-button" id="searchButton">搜尋</button>
+          <button class="toolbar-button" id="displayButton">顯示</button>
+        </div>
+      </header>
+
+      <div class="search-popover" id="searchPopover" hidden>
+        <input id="searchInput" type="search" placeholder="搜尋所有章節…" autocomplete="off">
+        <span id="searchCount"></span>
+        <button id="closeSearch">關閉</button>
+      </div>
+
+      <section class="reading-viewport" id="readingViewport">
+        <article class="novel-article serif" id="novelArticle">
+          <div class="loading-state">
+            <img src="assets/modu-icon.png" alt="">
+            <h1>正在翻開書頁</h1>
+            <p>第一次載入可能需要一點時間。</p>
+          </div>
+        </article>
+        <footer class="reader-end" id="readerEnd" hidden>
+          <span>— 已讀至書末 —</span>
+          <button id="backToTop">回到開頭</button>
+        </footer>
+      </section>
+    </main>
+
+    <aside class="display-panel" id="displayPanel" aria-label="閱讀顯示設定">
+      <div class="panel-heading">
+        <div><span>READING</span><strong>顯示設定</strong></div>
+        <button class="icon-button" id="closeDisplay" aria-label="關閉設定">×</button>
+      </div>
+      <label class="control-group">閱讀主題
+        <span class="theme-options">
+          <button data-theme="dark" class="active"><i class="swatch dark"></i>深灰</button>
+          <button data-theme="paper"><i class="swatch paper"></i>暖紙</button>
+          <button data-theme="night"><i class="swatch night"></i>夜藍</button>
+        </span>
+      </label>
+      <label class="control-group">字體
+        <span class="segment-options">
+          <button data-font="serif" class="active">襯線</button>
+          <button data-font="sans">黑體</button>
+        </span>
+      </label>
+      <label class="range-control"><span>字體大小 <b id="fontSizeValue">19px</b></span><input id="fontSize" type="range" min="16" max="28" value="19"></label>
+      <label class="range-control"><span>行距 <b id="lineHeightValue">1.95</b></span><input id="lineHeight" type="range" min="1.55" max="2.4" step="0.05" value="1.95"></label>
+      <label class="range-control"><span>閱讀欄寬 <b id="contentWidthValue">720px</b></span><input id="contentWidth" type="range" min="560" max="920" step="20" value="720"></label>
+      <p class="device-note">閱讀進度與顯示偏好只保存在目前這台裝置。</p>
+    </aside>
+
+    <button class="drawer-backdrop" id="drawerBackdrop" aria-label="關閉側欄"></button>
+
+    <dialog class="image-lightbox" id="imageLightbox">
+      <button id="closeLightbox" aria-label="關閉圖片">×</button>
+      <img id="lightboxImage" alt="">
+      <p id="lightboxCaption"></p>
+    </dialog>
+  </div>
+
+  <script src="assets/markdown.js"></script>
+  <script src="assets/reader.js"></script>
+</body>
+</html>
