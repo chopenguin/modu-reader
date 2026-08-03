@@ -5,20 +5,24 @@
   const sorter = new Intl.Collator("zh-Hant", { numeric: true, sensitivity: "base" });
   let rootHandle = null;
   let libraryHandle = null;
+  let currentBookHandle = null;
   let chaptersHandle = null;
   let imagesHandle = null;
   let chapterEntries = [];
+  let currentBook = null;
   let currentChapter = null;
   let pendingImage = null;
   let pendingPreviewUrl = "";
+  let coverPreviewUrl = "";
   let dirty = false;
   let previewTimer = 0;
   let toastTimer = 0;
-  let manifest = {
-    title: "我的小說書庫",
-    description: "從電腦整理，在任何裝置安靜閱讀。",
-    chapters: []
+  let catalog = {
+    title: "我的小說書架",
+    description: "選一本作品，繼續上次停下來的地方。",
+    books: []
   };
+  let manifest = { title: "未命名作品", description: "", chapters: [] };
 
   function showToast(message) {
     clearTimeout(toastTimer);
@@ -38,8 +42,7 @@
 
   async function readTextFile(directory, name) {
     const handle = await directory.getFileHandle(name);
-    const file = await handle.getFile();
-    return file.text();
+    return (await handle.getFile()).text();
   }
 
   async function writeTextFile(directory, name, content) {
@@ -49,37 +52,135 @@
     await writable.close();
   }
 
+  async function directoryFromPath(base, relativePath, create) {
+    let directory = base;
+    const parts = String(relativePath || ".").split("/").filter((part) => part && part !== ".");
+    for (const part of parts) directory = await directory.getDirectoryHandle(part, { create: Boolean(create) });
+    return directory;
+  }
+
+  async function fileFromPath(base, relativePath) {
+    const parts = String(relativePath).split("/").filter(Boolean);
+    const name = parts.pop();
+    const directory = await directoryFromPath(base, parts.join("/"), false);
+    return directory.getFileHandle(name);
+  }
+
+  function manifestName(book) {
+    return String(book.manifest || "book.json").split("/").filter(Boolean).pop();
+  }
+
+  function manifestUrl(book, suffix) {
+    const base = new URL("library/" + book.manifest.replace(/^\/+/, ""), document.baseURI);
+    return suffix ? new URL(suffix, new URL("./", base)) : base;
+  }
+
+  async function saveCatalog() {
+    catalog.updatedAt = new Date().toISOString();
+    await writeTextFile(libraryHandle, "catalog.json", JSON.stringify(catalog, null, 2) + "\n");
+  }
+
+  async function loadOrCreateCatalog() {
+    try {
+      catalog = Object.assign(catalog, JSON.parse(await readTextFile(libraryHandle, "catalog.json")));
+      if (!Array.isArray(catalog.books)) catalog.books = [];
+      return;
+    } catch (_) {}
+
+    try {
+      const legacy = JSON.parse(await readTextFile(libraryHandle, "library.json"));
+      catalog.books = [{
+        id: "my-novel-library",
+        title: legacy.title || "我的第一部小說",
+        description: legacy.description || "",
+        directory: ".",
+        manifest: "library.json",
+        cover: "images/modu-icon.png",
+        chapterCount: Array.isArray(legacy.chapters) ? legacy.chapters.length : 0
+      }];
+    } catch (_) {
+      catalog.books = [];
+    }
+    await saveCatalog();
+  }
+
   async function chooseProjectFolder() {
     if (!("showDirectoryPicker" in window)) {
       showToast("請使用電腦版 Chrome 或 Edge 開啟管理頁。");
       return;
     }
-
     try {
       const selected = await window.showDirectoryPicker({ mode: "readwrite" });
       if (!(await ensurePermission(selected))) throw new Error("沒有取得資料夾寫入權限。");
       rootHandle = selected;
       libraryHandle = await rootHandle.getDirectoryHandle("library", { create: true });
-      chaptersHandle = await libraryHandle.getDirectoryHandle("chapters", { create: true });
-      imagesHandle = await libraryHandle.getDirectoryHandle("images", { create: true });
-
-      try {
-        manifest = Object.assign(manifest, JSON.parse(await readTextFile(libraryHandle, "library.json")));
-      } catch (_) {
-        await saveManifest([]);
-      }
-
-      $("#bookTitle").value = manifest.title || "我的小說書庫";
+      await libraryHandle.getDirectoryHandle("books", { create: true });
+      await loadOrCreateCatalog();
       $("#setupCard").hidden = true;
       $("#bookControls").hidden = false;
-      $("#emptyMainAction").textContent = "請從左側選擇章節";
+      $("#emptyMainAction").textContent = "請先選擇一部作品";
       $("#emptyMainAction").disabled = true;
-      $("#editorEmptyHint").textContent = "資料夾已開啟。請從左側章節清單選擇一章；若清單是空的，先按「＋ 加入章節」。";
+      $("#editorEmptyHint").textContent = "資料夾已開啟。請從左側選擇作品與章節，或按「＋ 新增作品」。";
       setStatus("已開啟：" + selected.name);
-      await refreshChapterList(true);
-      showToast("書庫已開啟，可以選擇章節編輯。");
+      renderBookList();
+      if (catalog.books.length) await selectBook(catalog.books[0].id, true);
+      showToast("書架已開啟，可以管理多部作品。");
     } catch (error) {
       if (error.name !== "AbortError") showToast(error.message || "無法開啟資料夾。");
+    }
+  }
+
+  function renderBookList() {
+    const list = $("#adminBookList");
+    if (!catalog.books.length) {
+      list.innerHTML = '<p class="dialog-note">尚未建立作品。</p>';
+      $("#bookSettings").hidden = true;
+      return;
+    }
+    list.innerHTML = catalog.books.map((book, index) =>
+      '<button class="admin-book-link' + (currentBook && currentBook.id === book.id ? " active" : "") + '" data-book="' + ModuMarkdown.escapeHtml(book.id) + '">' +
+      '<small>' + String(index + 1).padStart(2, "0") + '</small><span>' + ModuMarkdown.escapeHtml(book.title || "未命名作品") + '</span></button>'
+    ).join("");
+    list.querySelectorAll("button").forEach((button) => {
+      button.addEventListener("click", () => selectBook(button.dataset.book));
+    });
+  }
+
+  function resetEditor() {
+    currentChapter = null;
+    dirty = false;
+    $("#editorActive").hidden = true;
+    $("#editorEmpty").hidden = false;
+    $("#editorEmptyHint").textContent = currentBook
+      ? "作品已開啟。請從左側章節清單選擇一章；若清單是空的，先按「＋ 加入章節」。"
+      : "請先選擇一部作品。";
+  }
+
+  async function selectBook(bookId, force) {
+    if (!force && dirty && !window.confirm("目前章節尚未儲存，仍要切換作品嗎？")) return;
+    const book = catalog.books.find((item) => item.id === bookId);
+    if (!book) return;
+    try {
+      currentBook = book;
+      currentBookHandle = await directoryFromPath(libraryHandle, book.directory || ".", false);
+      chaptersHandle = await currentBookHandle.getDirectoryHandle("chapters", { create: true });
+      imagesHandle = await currentBookHandle.getDirectoryHandle("images", { create: true });
+      try {
+        manifest = JSON.parse(await readTextFile(currentBookHandle, manifestName(book)));
+      } catch (_) {
+        manifest = { title: book.title || "未命名作品", description: book.description || "", chapters: [] };
+        await saveManifest([]);
+      }
+      $("#bookSettings").hidden = false;
+      $("#bookTitle").value = manifest.title || book.title || "未命名作品";
+      $("#bookDescription").value = manifest.description || book.description || "";
+      resetEditor();
+      renderBookList();
+      await showCurrentCover();
+      await refreshChapterList(true);
+      setStatus("已選擇作品：" + $("#bookTitle").value);
+    } catch (error) {
+      showToast(error.message || "無法開啟作品資料夾。");
     }
   }
 
@@ -95,11 +196,7 @@
       if (entry.kind === "file" && /\.(md|markdown|txt)$/i.test(entry.name)) {
         const file = await entry.getFile();
         const content = await file.text();
-        found.push({
-          name: entry.name,
-          handle: entry,
-          title: titleFromContent(content, entry.name)
-        });
+        found.push({ name: entry.name, handle: entry, title: titleFromContent(content, entry.name) });
       }
     }
     chapterEntries = found.sort((a, b) => sorter.compare(a.name, b.name));
@@ -125,15 +222,26 @@
   }
 
   async function saveManifest(entries) {
-    manifest.title = $("#bookTitle").value.trim() || manifest.title || "我的小說書庫";
+    if (!currentBook || !currentBookHandle) return;
+    manifest.title = $("#bookTitle").value.trim() || manifest.title || "未命名作品";
+    manifest.description = $("#bookDescription").value.trim();
     if (entries) {
-      manifest.chapters = entries.map((entry) => ({
-        title: entry.title,
-        file: "chapters/" + entry.name
-      }));
+      manifest.chapters = entries.map((entry) => ({ title: entry.title, file: "chapters/" + entry.name }));
     }
     manifest.updatedAt = new Date().toISOString();
-    await writeTextFile(libraryHandle, "library.json", JSON.stringify(manifest, null, 2) + "\n");
+    currentBook.title = manifest.title;
+    currentBook.description = manifest.description;
+    currentBook.chapterCount = Array.isArray(manifest.chapters) ? manifest.chapters.length : 0;
+    await writeTextFile(currentBookHandle, manifestName(currentBook), JSON.stringify(manifest, null, 2) + "\n");
+    await saveCatalog();
+    renderBookList();
+  }
+
+  async function saveBookMetadata() {
+    if (!currentBook) return;
+    await saveManifest(chapterEntries);
+    setStatus("作品資料已儲存");
+    showToast("作品名稱與簡介已更新。");
   }
 
   async function openChapter(name) {
@@ -154,10 +262,9 @@
   }
 
   function renderPreview() {
-    if (!currentChapter) return;
-    const baseUrl = new URL("library/chapters/" + currentChapter.name, document.baseURI);
+    if (!currentChapter || !currentBook) return;
     const parsed = ModuMarkdown.parse($("#chapterEditor").value, {
-      baseUrl: baseUrl,
+      baseUrl: manifestUrl(currentBook, "chapters/" + currentChapter.name),
       idPrefix: "preview"
     });
     $("#adminPreview").innerHTML = parsed.html;
@@ -172,9 +279,7 @@
     const editor = $("#chapterEditor");
     const before = editor.value.slice(0, editor.selectionStart);
     const lines = before.split("\n");
-    const line = lines.length;
-    const column = lines[lines.length - 1].length + 1;
-    $("#cursorPosition").textContent = "游標：第 " + line + " 行，第 " + column + " 字";
+    $("#cursorPosition").textContent = "游標：第 " + lines.length + " 行，第 " + (lines[lines.length - 1].length + 1) + " 字";
   }
 
   async function saveCurrentChapter() {
@@ -188,7 +293,7 @@
       await refreshChapterList(false);
       await saveManifest(chapterEntries);
       setStatus("已儲存：" + currentChapter.name);
-      showToast("章節與書庫清單已儲存。");
+      showToast("章節與目前作品清單已儲存。");
     } catch (error) {
       setStatus("儲存失敗");
       showToast(error.message || "無法儲存章節。");
@@ -198,13 +303,9 @@
   function sanitizeImageName(fileName) {
     const dot = fileName.lastIndexOf(".");
     const extension = dot >= 0 ? fileName.slice(dot).toLowerCase() : "";
-    const base = (dot >= 0 ? fileName.slice(0, dot) : fileName)
-      .normalize("NFKC")
-      .replace(/\s+/g, "-")
-      .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "-")
-      .replace(/-+/g, "-")
-      .replace(/(^-|-$)/g, "")
-      .slice(0, 80) || "image";
+    const base = (dot >= 0 ? fileName.slice(0, dot) : fileName).normalize("NFKC")
+      .replace(/\s+/g, "-").replace(/[<>:"/\\|?*\u0000-\u001F]/g, "-")
+      .replace(/-+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80) || "image";
     return base + extension;
   }
 
@@ -217,8 +318,7 @@
     while (true) {
       try {
         await imagesHandle.getFileHandle(candidate);
-        candidate = base + "-" + number + extension;
-        number++;
+        candidate = base + "-" + number++ + extension;
       } catch (_) {
         return candidate;
       }
@@ -243,7 +343,6 @@
       const imageWriter = await imageHandle.createWritable();
       await imageWriter.write(pendingImage);
       await imageWriter.close();
-
       const editor = $("#chapterEditor");
       const start = editor.selectionStart;
       const end = editor.selectionEnd;
@@ -252,8 +351,7 @@
       const alt = ($("#imageAlt").value.trim() || imageName.replace(/\.[^.]+$/, "")).replaceAll("]", "");
       const prefix = before && !before.endsWith("\n\n") ? (before.endsWith("\n") ? "\n" : "\n\n") : "";
       const suffix = after && !after.startsWith("\n\n") ? (after.startsWith("\n") ? "\n" : "\n\n") : "";
-      const markdown = "![" + alt + "](../images/" + imageName + ")";
-      const insertion = prefix + markdown + suffix;
+      const insertion = prefix + "![" + alt + "](../images/" + imageName + ")" + suffix;
       editor.value = before + insertion + after;
       const cursor = before.length + insertion.length;
       editor.focus();
@@ -265,7 +363,7 @@
       $("#imageAlt").value = "";
       resetPendingImage();
       await saveCurrentChapter();
-      showToast("圖片已插入正文游標位置。");
+      showToast("圖片已插入目前作品的正文游標位置。");
     } catch (error) {
       setStatus("插圖失敗");
       showToast(error.message || "無法插入圖片。");
@@ -292,16 +390,101 @@
       }
       await refreshChapterList(true);
       setStatus("章節已加入");
-      showToast("章節已加入，並依檔名順序更新清單。");
+      showToast("章節已加入目前作品，並依檔名順序更新。");
     } catch (error) {
       setStatus("加入失敗");
       showToast(error.message || "無法加入章節。");
     }
   }
 
+  function makeBookId() {
+    let id;
+    do id = "book-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+    while (catalog.books.some((book) => book.id === id));
+    return id;
+  }
+
+  async function createBook() {
+    const title = $("#newBookTitle").value.trim();
+    if (!title) {
+      showToast("請輸入作品名稱。");
+      $("#newBookTitle").focus();
+      return;
+    }
+    try {
+      const id = makeBookId();
+      const directory = "books/" + id;
+      const bookHandle = await directoryFromPath(libraryHandle, directory, true);
+      await bookHandle.getDirectoryHandle("chapters", { create: true });
+      await bookHandle.getDirectoryHandle("images", { create: true });
+      const description = $("#newBookDescription").value.trim();
+      await writeTextFile(bookHandle, "book.json", JSON.stringify({ title, description, chapters: [], updatedAt: new Date().toISOString() }, null, 2) + "\n");
+      catalog.books.push({ id, title, description, directory, manifest: directory + "/book.json", cover: "", chapterCount: 0 });
+      await saveCatalog();
+      $("#bookDialog").close();
+      $("#newBookTitle").value = "";
+      $("#newBookDescription").value = "";
+      renderBookList();
+      await selectBook(id, true);
+      showToast("新作品已建立，現在可以設定封面與加入章節。");
+    } catch (error) {
+      showToast(error.message || "無法建立作品。");
+    }
+  }
+
+  function coverExtension(file) {
+    const map = { "image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp" };
+    return map[file.type] || "";
+  }
+
+  function displayCoverFile(file) {
+    if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+    coverPreviewUrl = URL.createObjectURL(file);
+    $("#adminCover").innerHTML = '<img src="' + coverPreviewUrl + '" alt="目前封面">';
+  }
+
+  async function showCurrentCover() {
+    if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+    coverPreviewUrl = "";
+    if (!currentBook || !currentBook.cover) {
+      $("#adminCover").innerHTML = "<i>尚未設定封面</i>";
+      return;
+    }
+    try {
+      const handle = await fileFromPath(libraryHandle, currentBook.cover);
+      displayCoverFile(await handle.getFile());
+    } catch (_) {
+      $("#adminCover").innerHTML = "<i>找不到目前封面，請重新選擇</i>";
+    }
+  }
+
+  async function saveCover(file) {
+    const extension = coverExtension(file);
+    if (!extension || !currentBookHandle) {
+      showToast("封面只支援 JPG、PNG、GIF 與 WebP。");
+      return;
+    }
+    try {
+      const name = "cover" + extension;
+      const handle = await currentBookHandle.getFileHandle(name, { create: true });
+      const writer = await handle.createWritable();
+      await writer.write(file);
+      await writer.close();
+      currentBook.cover = (currentBook.directory && currentBook.directory !== "." ? currentBook.directory + "/" : "") + name;
+      await saveCatalog();
+      displayCoverFile(file);
+      showToast("作品封面已儲存，書架會顯示新封面。");
+    } catch (error) {
+      showToast(error.message || "無法儲存封面。");
+    }
+  }
+
   $("#chooseFolder").addEventListener("click", chooseProjectFolder);
   $("#chooseFolderCard").addEventListener("click", chooseProjectFolder);
   $("#emptyMainAction").addEventListener("click", chooseProjectFolder);
+  $("#addBook").addEventListener("click", () => $("#bookDialog").showModal());
+  $("#closeBookDialog").addEventListener("click", () => $("#bookDialog").close());
+  $("#confirmAddBook").addEventListener("click", createBook);
   $("#addChapters").addEventListener("click", () => $("#chapterFiles").click());
   $("#chapterFiles").addEventListener("change", (event) => {
     importChapterFiles(event.target.files);
@@ -309,12 +492,15 @@
   });
   $("#syncLibrary").addEventListener("click", async () => {
     await refreshChapterList(true);
-    showToast("章節清單已重新整理。");
+    showToast("目前作品的章節清單已重新整理。");
   });
-  $("#bookTitle").addEventListener("change", async () => {
-    if (!libraryHandle) return;
-    await saveManifest(chapterEntries);
-    showToast("書庫名稱已更新。");
+  $("#bookTitle").addEventListener("change", saveBookMetadata);
+  $("#bookDescription").addEventListener("change", saveBookMetadata);
+  $("#chooseCover").addEventListener("click", () => $("#coverFile").click());
+  $("#coverFile").addEventListener("change", (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (file) saveCover(file);
+    event.target.value = "";
   });
   $("#chapterEditor").addEventListener("input", () => {
     dirty = true;

@@ -10,7 +10,28 @@
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-  <div class="reader-shell" id="readerShell">
+  <section class="bookshelf-page" id="bookshelfPage">
+    <header class="bookshelf-header">
+      <a class="bookshelf-brand" href="index.html">
+        <img src="assets/modu-icon.png" alt="">
+        <span><small>MODU LIBRARY</small><strong>墨讀書架</strong></span>
+      </a>
+      <a class="quiet-button" href="admin.html">電腦管理書庫</a>
+    </header>
+    <main class="bookshelf-main">
+      <div class="bookshelf-intro">
+        <span>YOUR STORIES</span>
+        <h1 id="shelfTitle">我的小說書架</h1>
+        <p id="shelfDescription">選一本作品，繼續上次停下來的地方。</p>
+      </div>
+      <div class="book-grid" id="bookGrid" aria-live="polite">
+        <div class="book-card-skeleton"></div>
+        <div class="book-card-skeleton"></div>
+      </div>
+    </main>
+  </section>
+
+  <div class="reader-shell" id="readerShell" hidden>
     <div class="reading-progress"><span id="readingProgress"></span></div>
 
     <aside class="library-panel" id="libraryPanel" aria-label="章節目錄">
@@ -29,7 +50,8 @@
         <div class="chapter-skeleton"></div>
       </nav>
       <div class="library-footer">
-        <a href="admin.html">電腦管理書庫</a>
+        <button id="backToShelfSide">← 返回書架</button>
+        <a href="admin.html">電腦管理</a>
         <span>GitHub Pages</span>
       </div>
     </aside>
@@ -43,6 +65,7 @@
         </div>
         <div class="toolbar-actions">
           <span class="progress-number" id="progressNumber">0%</span>
+          <button class="toolbar-button" id="backToShelf">書架</button>
           <a class="toolbar-button manage-link" href="admin.html">管理書庫</a>
           <button class="toolbar-button" id="searchButton">搜尋</button>
           <button class="toolbar-button" id="displayButton">顯示</button>

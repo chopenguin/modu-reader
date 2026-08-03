@@ -30,11 +30,21 @@
         </section>
 
         <section class="book-controls" id="bookControls" hidden>
-          <label>書庫名稱<input id="bookTitle" maxlength="80"></label>
+          <div class="chapter-heading book-heading"><span>作品</span><button id="addBook">＋ 新增作品</button></div>
+          <nav class="admin-book-list" id="adminBookList"></nav>
+          <div class="book-settings" id="bookSettings" hidden>
+          <label>作品名稱<input id="bookTitle" maxlength="80"></label>
+          <label>作品簡介<textarea id="bookDescription" maxlength="240" rows="3"></textarea></label>
+          <label>書架封面
+            <span class="admin-cover" id="adminCover"><i>尚未設定封面</i></span>
+            <button class="quiet-button wide" id="chooseCover" type="button">選擇封面圖片</button>
+          </label>
+          <input id="coverFile" type="file" accept="image/jpeg,image/png,image/gif,image/webp" hidden>
           <div class="chapter-heading"><span>章節</span><button id="addChapters">＋ 加入章節</button></div>
           <input id="chapterFiles" type="file" accept=".md,.markdown,.txt" multiple hidden>
           <nav class="admin-chapter-list" id="adminChapterList"></nav>
           <button class="sync-button" id="syncLibrary">重新整理章節清單</button>
+          </div>
         </section>
       </aside>
 
@@ -81,6 +91,19 @@
         <button class="quiet-button wide" id="pickImage">選擇 JPG、PNG、GIF 或 WebP</button>
         <p>圖片會複製到 <code>library/images</code>，Markdown 圖片語法會插入游標所在位置，而不是固定放在章節末尾。</p>
         <button class="primary-button wide" id="confirmInsert" disabled>插入圖片</button>
+      </div>
+    </dialog>
+
+    <dialog class="insert-dialog" id="bookDialog">
+      <div class="dialog-title">
+        <div><span>NEW BOOK</span><h2>新增一部作品</h2></div>
+        <button class="icon-button" id="closeBookDialog">×</button>
+      </div>
+      <div class="dialog-content">
+        <label>作品名稱<input id="newBookTitle" maxlength="80" placeholder="例如：春日車站"></label>
+        <label>作品簡介<input id="newBookDescription" maxlength="240" placeholder="顯示在書架與作品目錄"></label>
+        <p>系統會建立獨立的章節、圖片與書籍資料夾。建立後可再設定封面。</p>
+        <button class="primary-button wide" id="confirmAddBook">建立作品</button>
       </div>
     </dialog>
 

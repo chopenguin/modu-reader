@@ -1,56 +1,52 @@
-# 墨讀 GitHub Pages 小說閱讀器
+# 墨讀多作品 GitHub Pages 閱讀器
 
-這個資料夾是一個可直接發布到 GitHub Pages 的靜態網站，不需要 Node.js、資料庫或持續開機的電腦。
+這是一個可直接放在 GitHub Pages 的靜態小說書架。電腦負責建立作品、加入 Markdown 章節、設定封面與插入正文圖片；手機只要開啟網站就能選書和閱讀。
 
-## 資料夾用途
+## 資料夾結構
 
 ```text
 github-pages-reader/
-├─ index.html                  手機與電腦閱讀頁
-├─ admin.html                  電腦書庫管理頁
+├─ index.html                       書架與手機閱讀頁
+├─ admin.html                       電腦書庫管理頁
 ├─ library/
-│  ├─ library.json            章節清單與書庫名稱
-│  ├─ chapters/               把 .md 小說章節放在這裡
-│  └─ images/                 小說圖片
-├─ 更新書庫.cmd               掃描章節並重建 library.json
-└─ 啟動本機管理.cmd           在電腦 Chrome 開啟管理頁
+│  ├─ catalog.json                 全部作品的書架清單
+│  ├─ library.json                 原有第一部作品的章節清單
+│  ├─ chapters/                    原有第一部作品的章節
+│  ├─ images/                      原有第一部作品的圖片與封面
+│  └─ books/
+│     └─ book-作品代號/
+│        ├─ book.json              新作品的章節清單
+│        ├─ cover.png              該作品封面（副檔名可能不同）
+│        ├─ chapters/              該作品章節
+│        └─ images/                該作品正文圖片
+├─ 更新書庫.cmd                    掃描所有作品並更新清單
+└─ 啟動本機管理.cmd                在電腦 Chrome 開啟管理頁
 ```
 
-## 第一次放入自己的小說
+原有小說維持原本位置，不需要移動正文或圖片；從管理頁新增的作品會放進各自獨立的 `library/books/` 子資料夾。
 
-### 方法一：使用管理頁（推薦）
+## 在電腦新增一部作品
 
-1. 雙擊 `啟動本機管理.cmd`。
-2. Chrome 會開啟「墨讀書庫管理」。
-3. 按「選擇網站資料夾」。
-4. 選擇最外層的 `github-pages-reader` 資料夾，不是 `library` 子資料夾。
-5. 按左側的「＋ 加入章節」，一次選擇多個 `.md`。
-6. 章節會複製到 `library/chapters`，並自動更新書庫清單。
+1. 雙擊 `啟動本機管理.cmd`，保持 PowerShell 視窗開啟。
+2. Chrome 開啟後，按「選擇網站資料夾」。
+3. 選擇最外層的 `github-pages-reader`，不要只選 `library`。
+4. 按左側「＋ 新增作品」。
+5. 輸入作品名稱與簡介，再按「建立作品」。
+6. 在作品資料區按「選擇封面圖片」，選擇 JPG、PNG、GIF 或 WebP。
+7. 按「＋ 加入章節」，一次選擇一個或多個 `.md` 檔案。
+8. 從章節清單選擇正文，即可編輯、儲存或插入圖片。
 
-### 方法二：直接複製檔案
+作品名稱、簡介和封面都會顯示在手機書架。章節按檔名中的數字排序，建議使用 `01-第一章.md`、`02-第二章.md`。
 
-1. 把所有 `.md` 放進 `library/chapters`。
-2. 建議命名為 `01-第一章.md`、`02-第二章.md`、`10-第十章.md`。
-3. 雙擊 `更新書庫.cmd`，它會依檔名中的數字排序並更新 `library/library.json`。
+## 在正文游標位置插入圖片
 
-## 在正文任意位置插入圖片
-
-### 使用管理頁
-
-1. 在管理頁左側選擇章節。
-2. 在中間的 Markdown 正文編輯器點一下，把游標放在圖片要出現的位置。
-3. 按右上角綠色的「在游標位置插入圖片」。
-4. 填寫圖片說明並選擇 JPG、PNG、GIF 或 WebP。
+1. 在管理頁先選擇作品，再選擇章節。
+2. 在 Markdown 編輯器點一下正文，將游標放到圖片要出現的位置。
+3. 按右上角「在游標位置插入圖片」。
+4. 輸入圖片說明並選擇圖片。
 5. 按「插入圖片」。
 
-管理頁會同時完成兩件事：
-
-- 把圖片複製到 `library/images`。
-- 在目前游標位置插入 Markdown 圖片語法並儲存章節。
-
-### 手動插入
-
-先把圖片放入 `library/images`，再於章節正文任何兩段之間加入：
+圖片會保存到目前作品自己的 `images` 資料夾，正文會插入：
 
 ```markdown
 前一段正文。
@@ -60,47 +56,35 @@ github-pages-reader/
 後一段正文。
 ```
 
-圖片路徑是從 `library/chapters` 指向 `library/images`，所以前面需要 `../images/`。
+## 手機閱讀與進度
+
+打開 `https://chopenguin.github.io/modu-reader/` 後會先看到書架：
+
+- 點作品封面進入該書。
+- 「書架」按鈕可返回選擇其他作品。
+- 每部作品分別保存閱讀位置。
+- 瀏覽器的 `localStorage` 會記錄作品代號、章節檔案、正文區塊、區塊內偏移及全書百分比。
+- 顯示主題、字體、字級、行距和欄寬仍只保存在目前裝置。
+
+閱讀資料不會上傳到 GitHub，也不會在不同手機之間同步。清除瀏覽器網站資料後，該裝置的進度會消失。
 
 ## 本機預覽
 
-雙擊 `啟動本機管理.cmd`，保持 PowerShell 視窗開啟：
+管理頁上方的「查看閱讀頁」可以預覽書架。不要直接雙擊 `index.html`，瀏覽器通常不允許本機 HTML 自動讀取其他 Markdown 與 JSON 檔案。
 
-- 管理頁可編輯章節與插圖。
-- 點上方「查看閱讀頁」可預覽手機閱讀介面。
-- 完成後回到 PowerShell 視窗按 `Ctrl+C` 結束。
+若你直接在資料夾中加入或改名章節，可以雙擊 `更新書庫.cmd`，它會更新所有作品的章節清單與書架章數。
 
-不要直接雙擊 `index.html` 測試閱讀器，因為瀏覽器通常不允許本機 HTML 自動讀取其他 `.md` 檔案。
+## 發布更新到 GitHub
 
-## 發布到 GitHub Pages
+管理與預覽完成後，在本資料夾開啟 PowerShell：
 
-1. 在 GitHub 建立一個新的公開 repository，例如 `modu-reader`。
-2. 進入該 repository，選擇 **Add file → Upload files**。
-3. 上傳本資料夾內的所有內容。`index.html` 必須位於 repository 最外層。
-4. 完成 Commit。
-5. 打開 **Settings → Pages**。
-6. 在 **Build and deployment**：
-   - Source 選擇 **Deploy from a branch**
-   - Branch 選擇 **main**
-   - Folder 選擇 **/(root)**
-7. 按 **Save**，等待 GitHub 完成發布。
-
-網址通常是：
-
-```text
-https://你的GitHub帳號.github.io/repository名稱/
+```powershell
+git add -A
+git commit -m "更新小說書架"
+git push
 ```
 
-GitHub Pages 網站是公開的。不要放入不希望他人取得的小說、私人筆記或含個人資料的圖片。
-
-## 日後更新
-
-1. 在本機 `github-pages-reader` 資料夾加入或修改章節與圖片。
-2. 使用管理頁儲存，或雙擊 `更新書庫.cmd`。
-3. 將有變動的檔案再次提交到 GitHub。
-4. GitHub Pages 完成更新後，在手機重新整理網頁。
-
-若經常更新，建議安裝 GitHub Desktop：把這個資料夾設為本機 repository，之後只需 **Commit to main → Push origin**。
+GitHub Pages 會在 push 後重新發布。網站是公開的，不要放入不希望他人取得的小說、筆記或私人圖片。
 
 ## 支援的 Markdown
 
@@ -111,4 +95,4 @@ GitHub Pages 網站是公開的。不要放入不希望他人取得的小說、�
 - 網頁連結
 - Markdown 圖片
 
-閱讀頁另有章節目錄、全文搜尋、閱讀進度、圖片放大、三種主題、字型、字級、行距及欄寬設定。
+閱讀頁另有章節目錄、目前作品全文搜尋、圖片放大、三種主題、字型、字級、行距及欄寬設定。

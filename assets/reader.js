@@ -4,19 +4,35 @@
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
   const shell = $("#readerShell");
+  const shelf = $("#bookshelfPage");
   const viewport = $("#readingViewport");
   const article = $("#novelArticle");
   const chapterList = $("#chapterList");
   const defaults = { theme: "dark", font: "serif", size: 19, line: 1.95, width: 720 };
+  const progressKey = "modu-pages-progress-v2";
   let settings = loadSettings();
+  let catalog = { title: "我的小說書架", description: "選一本作品開始閱讀。", books: [] };
+  let currentBook = null;
   let chapters = [];
   let saveTimer = 0;
+  let loadToken = 0;
+  let restoring = false;
 
   function loadSettings() {
     try {
       return Object.assign({}, defaults, JSON.parse(localStorage.getItem("modu-pages-settings") || "{}"));
     } catch (_) {
       return Object.assign({}, defaults);
+    }
+  }
+
+  function loadProgressStore() {
+    try {
+      const value = JSON.parse(localStorage.getItem(progressKey) || "{}");
+      if (!value.books || typeof value.books !== "object") value.books = {};
+      return value;
+    } catch (_) {
+      return { books: {} };
     }
   }
 
@@ -44,67 +60,144 @@
     saveSettings();
   }
 
+  async function fetchJson(url) {
+    const requestUrl = new URL(url);
+    requestUrl.searchParams.set("v", Date.now());
+    const response = await fetch(requestUrl, { cache: "no-store" });
+    if (!response.ok) throw new Error("無法讀取 " + url.pathname);
+    return response.json();
+  }
+
   async function fetchText(url) {
-    const response = await fetch(url, { cache: "no-store" });
-    if (!response.ok) throw new Error("無法讀取 " + url);
+    const requestUrl = new URL(url);
+    requestUrl.searchParams.set("v", Date.now());
+    const response = await fetch(requestUrl, { cache: "no-store" });
+    if (!response.ok) throw new Error("無法讀取 " + url.pathname);
     return response.text();
   }
 
-  async function loadLibrary() {
+  function bookCoverUrl(book) {
+    return book.cover ? new URL("library/" + book.cover.replace(/^\/+/, ""), document.baseURI).href : "";
+  }
+
+  function renderShelf() {
+    $("#shelfTitle").textContent = catalog.title || "我的小說書架";
+    $("#shelfDescription").textContent = catalog.description || "選一本作品，繼續上次停下來的地方。";
+    document.title = "墨讀｜" + (catalog.title || "我的小說書架");
+    const store = loadProgressStore();
+    if (!catalog.books.length) {
+      $("#bookGrid").innerHTML = '<div class="shelf-empty"><h2>書架還是空的</h2><p>請在電腦管理頁新增第一部作品。</p><a href="admin.html">前往管理書庫</a></div>';
+      return;
+    }
+    $("#bookGrid").innerHTML = catalog.books.map((book) => {
+      const saved = store.books[book.id] || {};
+      const percent = Math.max(0, Math.min(100, Math.round(Number(saved.scrollRatio || 0) * 100)));
+      const cover = bookCoverUrl(book);
+      const coverHtml = cover
+        ? '<img src="' + ModuMarkdown.escapeHtml(cover) + '" alt="' + ModuMarkdown.escapeHtml(book.title || "作品封面") + '">'
+        : '<span>' + ModuMarkdown.escapeHtml((book.title || "書").slice(0, 1)) + "</span>";
+      return '<button class="book-card" data-book="' + ModuMarkdown.escapeHtml(book.id) + '">' +
+        '<span class="book-cover">' + coverHtml + '</span>' +
+        '<span class="book-card-copy"><small>' + (percent ? "繼續閱讀 · " + percent + "%" : "尚未開始") + '</small>' +
+        '<strong>' + ModuMarkdown.escapeHtml(book.title || "未命名作品") + '</strong>' +
+        '<span>' + ModuMarkdown.escapeHtml(book.description || "點一下翻開作品。") + '</span>' +
+        '<i>' + (Number(book.chapterCount) || 0) + ' 個章節</i></span></button>';
+    }).join("");
+    $("#bookGrid").querySelectorAll(".book-card").forEach((button) => {
+      button.addEventListener("click", () => openBook(button.dataset.book));
+    });
+  }
+
+  async function loadCatalog() {
     try {
-      const manifestUrl = new URL("library/library.json", document.baseURI);
-      manifestUrl.searchParams.set("v", Date.now());
-      const response = await fetch(manifestUrl, { cache: "no-store" });
-      if (!response.ok) throw new Error("找不到 library/library.json");
-      const manifest = await response.json();
-      if (!Array.isArray(manifest.chapters) || !manifest.chapters.length) throw new Error("書庫還沒有章節");
-
-      document.title = "墨讀｜" + (manifest.title || "我的小說書庫");
-      $("#libraryTitle").textContent = manifest.title || "我的小說書庫";
-      $("#libraryDescription").textContent = manifest.description || "從電腦整理，在任何裝置安靜閱讀。";
-      $("#chapterCount").textContent = manifest.chapters.length + " 個章節";
-
-      chapters = await Promise.all(manifest.chapters.map(async (chapter, index) => {
-        const file = chapter.file;
-        const chapterUrl = new URL("library/" + file, document.baseURI);
-        chapterUrl.searchParams.set("v", Date.now());
-        const content = await fetchText(chapterUrl);
-        const title = chapter.title || ModuMarkdown.titleFromFile(file);
-        const parsed = ModuMarkdown.parse(content, {
-          baseUrl: new URL("library/" + file, document.baseURI),
-          idPrefix: "chapter-" + (index + 1)
-        });
-        return { index, file, title, content, parsed };
-      }));
-
-      renderLibrary();
-      restoreProgress();
+      catalog = await fetchJson(new URL("library/catalog.json", document.baseURI));
+      if (!Array.isArray(catalog.books)) catalog.books = [];
+      renderShelf();
+      const requestedBook = new URL(location.href).searchParams.get("book");
+      if (requestedBook && catalog.books.some((book) => book.id === requestedBook)) {
+        await openBook(requestedBook, false);
+      }
     } catch (error) {
-      article.innerHTML = '<div class="error-state"><h1>書庫尚未準備好</h1><p>' +
-        ModuMarkdown.escapeHtml(error.message) +
-        "。如果你直接雙擊 index.html，請改用「啟動本機管理.cmd」預覽，或上傳到 GitHub Pages 後開啟。</p></div>";
-      $("#currentChapter").textContent = "無法開啟書庫";
+      $("#bookGrid").innerHTML = '<div class="shelf-empty"><h2>書架尚未準備好</h2><p>' +
+        ModuMarkdown.escapeHtml(error.message) + '</p><a href="admin.html">前往管理書庫</a></div>';
     }
   }
 
-  function renderLibrary() {
+  async function openBook(bookId, updateHistory = true) {
+    const book = catalog.books.find((item) => item.id === bookId);
+    if (!book) return;
+    if (currentBook) saveProgress();
+    const token = ++loadToken;
+    currentBook = book;
+    chapters = [];
+    shelf.hidden = true;
+    shell.hidden = false;
+    viewport.scrollTop = 0;
+    article.innerHTML = '<div class="loading-state"><img src="assets/modu-icon.png" alt=""><h1>正在翻開書頁</h1><p>載入作品與章節中⋯⋯</p></div>';
+    chapterList.innerHTML = '<div class="chapter-skeleton"></div><div class="chapter-skeleton short"></div>';
+    $("#readerEnd").hidden = true;
+    if (updateHistory) {
+      const url = new URL(location.href);
+      url.searchParams.set("book", book.id);
+      history.pushState({ book: book.id }, "", url);
+    }
+
+    try {
+      const manifestUrl = new URL("library/" + book.manifest.replace(/^\/+/, ""), document.baseURI);
+      const manifest = await fetchJson(manifestUrl);
+      if (token !== loadToken) return;
+      if (!Array.isArray(manifest.chapters) || !manifest.chapters.length) throw new Error("這部作品還沒有章節");
+      const manifestBase = new URL("./", manifestUrl);
+      const loaded = await Promise.all(manifest.chapters.map(async (chapter, index) => {
+        const file = chapter.file;
+        const chapterUrl = new URL(file, manifestBase);
+        const content = await fetchText(chapterUrl);
+        const title = chapter.title || ModuMarkdown.titleFromFile(file);
+        const parsed = ModuMarkdown.parse(content, {
+          baseUrl: chapterUrl,
+          idPrefix: book.id + "-chapter-" + (index + 1)
+        });
+        return { index, file, title, content, parsed };
+      }));
+      if (token !== loadToken) return;
+      chapters = loaded;
+      currentBook.title = manifest.title || book.title;
+      currentBook.description = manifest.description || book.description;
+      currentBook.chapterCount = chapters.length;
+      document.title = "墨讀｜" + currentBook.title;
+      $("#libraryTitle").textContent = currentBook.title;
+      $("#libraryDescription").textContent = currentBook.description || "從電腦整理，在任何裝置安靜閱讀。";
+      $("#chapterCount").textContent = chapters.length + " 個章節";
+      renderBook();
+      restoreProgress();
+    } catch (error) {
+      article.innerHTML = '<div class="error-state"><h1>作品尚未準備好</h1><p>' +
+        ModuMarkdown.escapeHtml(error.message) + "。請在電腦管理頁確認章節與作品資料。</p></div>";
+      $("#currentChapter").textContent = "無法開啟作品";
+    }
+  }
+
+  function renderBook() {
     chapterList.innerHTML = chapters.map((chapter) =>
       '<button class="chapter-link" data-chapter="' + chapter.index + '">' +
       "<small>" + String(chapter.index + 1).padStart(2, "0") + "</small>" +
       "<span>" + ModuMarkdown.escapeHtml(chapter.title) + "</span></button>"
     ).join("");
-
     article.innerHTML = chapters.map((chapter) =>
-      '<section class="chapter-section" data-chapter="' + chapter.index + '" id="book-chapter-' + chapter.index + '">' +
+      '<section class="chapter-section" data-chapter="' + chapter.index + '" data-file="' + ModuMarkdown.escapeHtml(chapter.file) + '" id="book-chapter-' + chapter.index + '">' +
       chapter.parsed.html + "</section>"
     ).join("");
 
+    article.querySelectorAll(".chapter-section").forEach((section) => {
+      let blockIndex = 0;
+      section.querySelectorAll("h1,h2,h3,h4,h5,h6,p,blockquote,pre,figure,li,hr").forEach((block) => {
+        block.dataset.readingBlock = String(blockIndex++);
+      });
+    });
     chapterList.querySelectorAll("button").forEach((button) => {
       button.addEventListener("click", () => goToChapter(Number(button.dataset.chapter)));
     });
-    article.querySelectorAll("img").forEach((image) => {
-      image.addEventListener("click", () => openLightbox(image));
-    });
+    article.querySelectorAll("img").forEach((image) => image.addEventListener("click", () => openLightbox(image)));
     $("#readerEnd").hidden = false;
     updateProgress();
   }
@@ -124,7 +217,41 @@
     return active;
   }
 
+  function readingAnchor() {
+    const blocks = Array.from(article.querySelectorAll("[data-reading-block]"));
+    if (!blocks.length) return { chapterFile: "", blockIndex: 0, blockOffset: 0 };
+    const marker = viewport.getBoundingClientRect().top + Math.min(180, viewport.clientHeight * 0.28);
+    let active = blocks[0];
+    for (const block of blocks) {
+      if (block.getBoundingClientRect().top <= marker) active = block;
+      else break;
+    }
+    return {
+      chapterFile: active.closest(".chapter-section")?.dataset.file || "",
+      blockIndex: Number(active.dataset.readingBlock) || 0,
+      blockOffset: Math.round(marker - active.getBoundingClientRect().top)
+    };
+  }
+
+  function saveProgress() {
+    if (!currentBook || !chapters.length || restoring) return;
+    const max = viewport.scrollHeight - viewport.clientHeight;
+    const index = currentChapterIndex();
+    const anchor = readingAnchor();
+    const store = loadProgressStore();
+    store.lastBookId = currentBook.id;
+    store.books[currentBook.id] = {
+      chapterFile: anchor.chapterFile || (chapters[index] ? chapters[index].file : ""),
+      blockIndex: anchor.blockIndex,
+      blockOffset: anchor.blockOffset,
+      scrollRatio: max <= 0 ? 0 : viewport.scrollTop / max,
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem(progressKey, JSON.stringify(store));
+  }
+
   function updateProgress() {
+    if (!currentBook || !chapters.length) return;
     const max = viewport.scrollHeight - viewport.clientHeight;
     const value = max <= 0 ? 0 : Math.min(100, viewport.scrollTop / max * 100);
     const index = currentChapterIndex();
@@ -135,16 +262,49 @@
       button.classList.toggle("active", Number(button.dataset.chapter) === index);
     });
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => localStorage.setItem("modu-pages-progress", String(max <= 0 ? 0 : viewport.scrollTop / max)), 120);
+    saveTimer = setTimeout(saveProgress, 140);
   }
 
   function restoreProgress() {
-    const progress = Number(localStorage.getItem("modu-pages-progress") || 0);
-    requestAnimationFrame(() => {
+    const saved = loadProgressStore().books[currentBook.id];
+    restoring = true;
+    const restore = () => {
       const max = viewport.scrollHeight - viewport.clientHeight;
-      viewport.scrollTop = Math.max(0, Math.min(max, max * progress));
+      let top = max * Number((saved && saved.scrollRatio) || 0);
+      if (saved && Number.isFinite(Number(saved.blockIndex))) {
+        const section = Array.from(article.querySelectorAll(".chapter-section")).find((item) => item.dataset.file === saved.chapterFile);
+        const block = section && section.querySelector('[data-reading-block="' + Number(saved.blockIndex) + '"]');
+        if (block) {
+          const viewportTop = viewport.getBoundingClientRect().top;
+          const markerOffset = Math.min(180, viewport.clientHeight * 0.28);
+          top = viewport.scrollTop + block.getBoundingClientRect().top - viewportTop - markerOffset + Number(saved.blockOffset || 0);
+        }
+      }
+      viewport.scrollTop = Math.max(0, Math.min(max, top));
+      restoring = false;
       updateProgress();
-    });
+    };
+    requestAnimationFrame(() => requestAnimationFrame(restore));
+    setTimeout(() => {
+      if (!restoring) return;
+      restore();
+    }, 300);
+  }
+
+  function showShelf(updateHistory = true) {
+    saveProgress();
+    loadToken++;
+    currentBook = null;
+    chapters = [];
+    shell.hidden = true;
+    shelf.hidden = false;
+    closeDrawers();
+    renderShelf();
+    if (updateHistory) {
+      const url = new URL(location.href);
+      url.searchParams.delete("book");
+      history.pushState({}, "", url);
+    }
   }
 
   function closeDrawers() {
@@ -170,6 +330,8 @@
 
   $("#openLibrary").addEventListener("click", () => shell.classList.add("library-open"));
   $("#closeLibrary").addEventListener("click", closeDrawers);
+  $("#backToShelf").addEventListener("click", () => showShelf());
+  $("#backToShelfSide").addEventListener("click", () => showShelf());
   $("#displayButton").addEventListener("click", () => {
     shell.classList.add("display-open");
     $("#displayPanel").classList.add("open");
@@ -200,6 +362,12 @@
     if (event.target === $("#imageLightbox")) $("#imageLightbox").close();
   });
   viewport.addEventListener("scroll", updateProgress, { passive: true });
+  window.addEventListener("pagehide", saveProgress);
+  window.addEventListener("popstate", () => {
+    const requestedBook = new URL(location.href).searchParams.get("book");
+    if (requestedBook) openBook(requestedBook, false);
+    else showShelf(false);
+  });
   $$("[data-theme]").forEach((button) => button.addEventListener("click", () => {
     settings.theme = button.dataset.theme;
     applySettings();
@@ -212,7 +380,7 @@
   $("#lineHeight").addEventListener("input", (event) => { settings.line = Number(event.target.value); applySettings(); });
   $("#contentWidth").addEventListener("input", (event) => { settings.width = Number(event.target.value); applySettings(); });
   document.addEventListener("keydown", (event) => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f") {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "f" && currentBook) {
       event.preventDefault();
       toggleSearch(true);
     }
@@ -223,5 +391,5 @@
   });
 
   applySettings();
-  loadLibrary();
+  loadCatalog();
 })();

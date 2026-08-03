@@ -1,0 +1,16 @@
+{
+    "title":  "我的小說書架",
+    "description":  "選一本作品，繼續上次停下來的地方。",
+    "books":  [
+                  {
+                      "id":  "my-novel-library",
+                      "title":  "我的小說書庫",
+                      "description":  "從電腦整理，在任何裝置安靜閱讀。",
+                      "directory":  ".",
+                      "manifest":  "library.json",
+                      "cover":  "images/modu-icon.png",
+                      "chapterCount":  14
+                  }
+              ],
+    "updatedAt":  "2026-08-03T09:37:00.4587537Z"
+}
