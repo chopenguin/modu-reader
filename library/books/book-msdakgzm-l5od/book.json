@@ -1,0 +1,15 @@
+{
+  "title": "K-ON！hachiman",
+  "description": "延續K-ON！aurora 梓、憂和純三人的畢業旅行(更新中...",
+  "chapters": [
+    {
+      "title": "序章　三張不同的車票",
+      "file": "chapters/序章_三張不同的車票.md"
+    },
+    {
+      "title": "第一章　輪到梓站中間",
+      "file": "chapters/第一章_輪到梓站中間.md"
+    }
+  ],
+  "updatedAt": "2026-08-03T14:14:00.763Z"
+}

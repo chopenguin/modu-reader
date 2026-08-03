@@ -4,13 +4,22 @@
   "books": [
     {
       "id": "my-novel-library",
-      "title": "k-on aurora",
+      "title": "K-ON！ aurora",
       "description": "k-on追尋極光",
       "directory": ".",
       "manifest": "library.json",
       "cover": "cover.png",
       "chapterCount": 14
+    },
+    {
+      "id": "book-msdakgzm-l5od",
+      "title": "K-ON！hachiman",
+      "description": "延續K-ON！aurora 梓、憂和純三人的畢業旅行(更新中...",
+      "directory": "books/book-msdakgzm-l5od",
+      "manifest": "books/book-msdakgzm-l5od/book.json",
+      "cover": "books/book-msdakgzm-l5od/cover.png",
+      "chapterCount": 2
     }
   ],
-  "updatedAt": "2026-08-03T11:03:58.988Z"
+  "updatedAt": "2026-08-03T14:14:00.864Z"
 }
