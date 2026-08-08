@@ -13,6 +13,16 @@ async function missing(path) {
   await assert.rejects(stat(new URL(path, root)), (error) => error && error.code === "ENOENT", `${path} should not exist`);
 }
 
+function readableCharacterCount(content) {
+  const plainText = String(content || "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/https?:\/\/\S+/g, " ");
+  return (plainText.match(/[\p{L}\p{N}]/gu) || []).length;
+}
+
 for (const path of [
   "index.html",
   "admin.html",
@@ -52,11 +62,14 @@ assert.match(adminJs, /saveCover/);
 assert.match(styles, /caret-color:\s*#a8ffbb/);
 assert.match(styles, /\[hidden]\s*\{\s*display:\s*none\s*!important/);
 assert.match(styles, /\.book-grid/);
+assert.match(styles, /\.book-meta/);
 assert.match(readerJs, /library\/catalog\.json/);
 assert.match(readerJs, /modu-pages-progress-v2/);
 assert.match(readerJs, /blockIndex/);
 assert.match(readerJs, /chapterFile/);
 assert.match(readerJs, /migrateProgressAliases/);
+assert.match(readerJs, /formatWordCount/);
+assert.match(readerJs, /formatReadingTime/);
 assert.match(markdownJs, /story-image/);
 assert.doesNotMatch(adminJs, /readTextFile\(libraryHandle, "library\.json"/);
 assert.doesNotMatch(updateScript, /legacyManifestPath|manifest = "library\.json"/);
@@ -101,12 +114,14 @@ for (const book of catalog.books) {
   const manifest = JSON.parse(await readFile(new URL(`library/${book.manifest}`, root), "utf8"));
   assert.ok(Array.isArray(manifest.chapters), `${book.id} chapters should be an array`);
   assert.equal(Number(book.chapterCount), manifest.chapters.length, `${book.id} chapterCount should match`);
+  let calculatedWords = 0;
   for (const chapter of manifest.chapters) {
     assert.match(chapter.file, /^chapters\/.+\.(md|markdown|txt)$/i);
     const chapterPath = `library/${book.directory}/${chapter.file}`;
     await exists(chapterPath);
     const chapterUrl = new URL(chapterPath, root);
     const chapterText = await readFile(chapterUrl, "utf8");
+    calculatedWords += readableCharacterCount(chapterText);
     for (const match of chapterText.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
       const target = match[1].trim().replace(/^<|>$/g, "").split(/\s+["']/)[0];
       if (!/^(?:https?:|data:)/i.test(target)) {
@@ -115,6 +130,11 @@ for (const book of catalog.books) {
       }
     }
   }
+  const calculatedMinutes = calculatedWords ? Math.ceil(calculatedWords / 500) : 0;
+  assert.equal(Number(manifest.wordCount), calculatedWords, `${book.id} manifest wordCount should match its chapters`);
+  assert.equal(Number(manifest.readingMinutes), calculatedMinutes, `${book.id} manifest readingMinutes should match its word count`);
+  assert.equal(Number(book.wordCount), calculatedWords, `${book.id} catalog wordCount should match its chapters`);
+  assert.equal(Number(book.readingMinutes), calculatedMinutes, `${book.id} catalog readingMinutes should match its word count`);
   totalChapters += manifest.chapters.length;
 }
 

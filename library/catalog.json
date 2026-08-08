@@ -12,20 +12,24 @@
                       "directory":  "books/k-on-aurora",
                       "manifest":  "books/k-on-aurora/book.json",
                       "cover":  "books/k-on-aurora/cover.png",
-                      "chapterCount":  14
+                      "chapterCount":  14,
+                      "wordCount":  93077,
+                      "readingMinutes":  187
                   },
                   {
-                      "id":  "book-msdakgzm-l5od",
+                      "id":  "k-on-hachiman",
                       "legacyIds":  [
-
+                                        "book-msdakgzm-l5od"
                                     ],
                       "title":  "K-ON！hachiman",
                       "description":  "延續K-ON！aurora 梓、憂和純三人的畢業旅行(更新中...",
-                      "directory":  "books/book-msdakgzm-l5od",
-                      "manifest":  "books/book-msdakgzm-l5od/book.json",
-                      "cover":  "books/book-msdakgzm-l5od/cover.png",
-                      "chapterCount":  6
+                      "directory":  "books/k-on-hachiman",
+                      "manifest":  "books/k-on-hachiman/book.json",
+                      "cover":  "books/k-on-hachiman/cover.png",
+                      "chapterCount":  6,
+                      "wordCount":  19513,
+                      "readingMinutes":  40
                   }
               ],
-    "updatedAt":  "2026-08-08T10:56:12.9455313Z"
+    "updatedAt":  "2026-08-08T12:18:22.8504482Z"
 }

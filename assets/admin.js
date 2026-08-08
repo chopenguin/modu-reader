@@ -175,6 +175,16 @@
     return match ? match[1].replace(/[*_`~]/g, "").trim() : ModuMarkdown.titleFromFile(fileName);
   }
 
+  function readableCharacterCount(content) {
+    const plainText = String(content || "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/https?:\/\/\S+/g, " ");
+    return (plainText.match(/[\p{L}\p{N}]/gu) || []).length;
+  }
+
   async function refreshChapterList(writeManifest) {
     if (!chaptersHandle) return;
     const found = [];
@@ -182,7 +192,12 @@
       if (entry.kind === "file" && /\.(md|markdown|txt)$/i.test(entry.name)) {
         const file = await entry.getFile();
         const content = await file.text();
-        found.push({ name: entry.name, handle: entry, title: titleFromContent(content, entry.name) });
+        found.push({
+          name: entry.name,
+          handle: entry,
+          title: titleFromContent(content, entry.name),
+          wordCount: readableCharacterCount(content)
+        });
       }
     }
     chapterEntries = found.sort((a, b) => sorter.compare(a.name, b.name));
@@ -213,11 +228,15 @@
     manifest.description = $("#bookDescription").value.trim();
     if (entries) {
       manifest.chapters = entries.map((entry) => ({ title: entry.title, file: "chapters/" + entry.name }));
+      manifest.wordCount = entries.reduce((total, entry) => total + Number(entry.wordCount || 0), 0);
+      manifest.readingMinutes = manifest.wordCount ? Math.ceil(manifest.wordCount / 500) : 0;
     }
     manifest.updatedAt = new Date().toISOString();
     currentBook.title = manifest.title;
     currentBook.description = manifest.description;
     currentBook.chapterCount = Array.isArray(manifest.chapters) ? manifest.chapters.length : 0;
+    currentBook.wordCount = Number(manifest.wordCount || 0);
+    currentBook.readingMinutes = Number(manifest.readingMinutes || 0);
     await writeTextFile(currentBookHandle, manifestName(currentBook), JSON.stringify(manifest, null, 2) + "\n");
     await saveCatalog();
     renderBookList();
@@ -404,8 +423,8 @@
       await bookHandle.getDirectoryHandle("chapters", { create: true });
       await bookHandle.getDirectoryHandle("images", { create: true });
       const description = $("#newBookDescription").value.trim();
-      await writeTextFile(bookHandle, "book.json", JSON.stringify({ title, description, chapters: [], updatedAt: new Date().toISOString() }, null, 2) + "\n");
-      catalog.books.push({ id, title, description, directory, manifest: directory + "/book.json", cover: "", chapterCount: 0 });
+      await writeTextFile(bookHandle, "book.json", JSON.stringify({ title, description, chapters: [], wordCount: 0, readingMinutes: 0, updatedAt: new Date().toISOString() }, null, 2) + "\n");
+      catalog.books.push({ id, title, description, directory, manifest: directory + "/book.json", cover: "", chapterCount: 0, wordCount: 0, readingMinutes: 0 });
       await saveCatalog();
       $("#bookDialog").close();
       $("#newBookTitle").value = "";

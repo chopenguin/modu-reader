@@ -8,6 +8,16 @@ if (-not (Test-Path -LiteralPath $libraryRoot)) {
     New-Item -ItemType Directory -Path $libraryRoot -Force | Out-Null
 }
 
+function Get-ReadableCharacterCount {
+    param([string]$Content)
+    $plainText = [regex]::Replace([string]$Content, '(?s)```.*?```', ' ')
+    $plainText = [regex]::Replace($plainText, '!\[[^\]]*\]\([^)]+\)', ' ')
+    $plainText = [regex]::Replace($plainText, '\[([^\]]+)\]\([^)]+\)', '$1')
+    $plainText = [regex]::Replace($plainText, '<[^>]+>', ' ')
+    $plainText = [regex]::Replace($plainText, 'https?://\S+', ' ')
+    return [regex]::Matches($plainText, '[\p{L}\p{N}]').Count
+}
+
 if (Test-Path -LiteralPath $catalogPath) {
     $catalog = Get-Content -LiteralPath $catalogPath -Raw -Encoding UTF8 | ConvertFrom-Json
 }
@@ -20,6 +30,7 @@ else {
 }
 
 $totalChapters = 0
+$totalWords = 0
 $updatedBooks = foreach ($book in @($catalog.books)) {
     $manifestRelative = if ($book.manifest) { [string]$book.manifest } else { "books/$($book.id)/book.json" }
     if ($manifestRelative -notmatch '^books/[^/]+/book\.json$') {
@@ -49,8 +60,10 @@ $updatedBooks = foreach ($book in @($catalog.books)) {
             })
         }
 
+    $bookWordCount = 0
     $chapters = foreach ($file in $files) {
         $content = [System.IO.File]::ReadAllText($file.FullName, [System.Text.Encoding]::UTF8)
+        $bookWordCount += Get-ReadableCharacterCount -Content $content
         $heading = [regex]::Match($content, '(?m)^#\s+(.+?)\s*$')
         $chapterTitle = if ($heading.Success) {
             $heading.Groups[1].Value -replace '[*_`~]', ''
@@ -65,6 +78,8 @@ $updatedBooks = foreach ($book in @($catalog.books)) {
         title = $bookTitle
         description = $bookDescription
         chapters = @($chapters)
+        wordCount = $bookWordCount
+        readingMinutes = if ($bookWordCount) { [Math]::Ceiling($bookWordCount / 500) } else { 0 }
         updatedAt = [DateTime]::UtcNow.ToString("o")
     }
     $manifestDirectory = Split-Path -Parent $manifestPath
@@ -76,6 +91,7 @@ $updatedBooks = foreach ($book in @($catalog.books)) {
 
     $chapterTotal = @($chapters).Count
     $totalChapters += $chapterTotal
+    $totalWords += $bookWordCount
     $legacyIds = @($book.legacyIds | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
     [ordered]@{
         id = [string]$book.id
@@ -86,6 +102,8 @@ $updatedBooks = foreach ($book in @($catalog.books)) {
         manifest = $manifestRelative
         cover = if ($book.cover) { [string]$book.cover } else { "" }
         chapterCount = $chapterTotal
+        wordCount = $bookWordCount
+        readingMinutes = if ($bookWordCount) { [Math]::Ceiling($bookWordCount / 500) } else { 0 }
     }
 }
 
@@ -103,3 +121,4 @@ Write-Host "Library catalog updated:" -ForegroundColor Green
 Write-Host "  $catalogPath"
 Write-Host "  Books: $(@($updatedBooks).Count)"
 Write-Host "  Chapters: $totalChapters"
+Write-Host "  Readable characters: $totalWords"

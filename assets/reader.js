@@ -104,6 +104,18 @@
     return book.cover ? new URL("library/" + book.cover.replace(/^\/+/, ""), document.baseURI).href : "";
   }
 
+  function formatWordCount(value) {
+    return new Intl.NumberFormat("zh-Hant").format(Math.max(0, Number(value) || 0)) + " 字";
+  }
+
+  function formatReadingTime(value) {
+    const minutes = Math.max(0, Math.ceil(Number(value) || 0));
+    if (minutes < 60) return "約 " + minutes + " 分鐘";
+    const hours = Math.floor(minutes / 60);
+    const remainder = minutes % 60;
+    return "約 " + hours + " 小時" + (remainder ? " " + remainder + " 分" : "");
+  }
+
   function renderShelf() {
     $("#shelfTitle").textContent = catalog.title || "我的小說書架";
     $("#shelfDescription").textContent = catalog.description || "選一本作品，繼續上次停下來的地方。";
@@ -125,7 +137,9 @@
         '<span class="book-card-copy"><small>' + (percent ? "繼續閱讀 · " + percent + "%" : "尚未開始") + '</small>' +
         '<strong>' + ModuMarkdown.escapeHtml(book.title || "未命名作品") + '</strong>' +
         '<span>' + ModuMarkdown.escapeHtml(book.description || "點一下翻開作品。") + '</span>' +
-        '<i>' + (Number(book.chapterCount) || 0) + ' 個章節</i></span></button>';
+        '<i class="book-meta"><span>' + (Number(book.chapterCount) || 0) + ' 個章節</span>' +
+        '<span>' + formatWordCount(book.wordCount) + '</span>' +
+        '<span>' + formatReadingTime(book.readingMinutes) + '</span></i></span></button>';
     }).join("");
     $("#bookGrid").querySelectorAll(".book-card").forEach((button) => {
       button.addEventListener("click", () => openBook(button.dataset.book));
