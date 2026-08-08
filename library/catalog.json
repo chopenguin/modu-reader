@@ -26,10 +26,10 @@
       "directory": "books/k-on-hachiman",
       "manifest": "books/k-on-hachiman/book.json",
       "cover": "books/k-on-hachiman/cover.png",
-      "chapterCount": 7,
-      "wordCount": 23747,
-      "readingMinutes": 48
+      "chapterCount": 8,
+      "wordCount": 26505,
+      "readingMinutes": 54
     }
   ],
-  "updatedAt": "2026-08-08T13:15:24.494Z"
+  "updatedAt": "2026-08-08T13:42:34.768Z"
 }
