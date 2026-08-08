@@ -22,7 +22,7 @@
         "book-msdakgzm-l5od"
       ],
       "title": "K-ON！hachiman",
-      "description": "延續K-ON！aurora 梓、憂和純三人的畢業旅行(更新中...",
+      "description": "延續K-ON！aurora 梓、憂和純三人的畢業旅行",
       "directory": "books/k-on-hachiman",
       "manifest": "books/k-on-hachiman/book.json",
       "cover": "books/k-on-hachiman/cover.png",
@@ -31,5 +31,5 @@
       "readingMinutes": 54
     }
   ],
-  "updatedAt": "2026-08-08T13:42:34.768Z"
+  "updatedAt": "2026-08-08T13:44:49.000Z"
 }
