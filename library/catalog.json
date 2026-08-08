@@ -1,35 +1,35 @@
 {
-    "title":  "我的小說書架",
-    "description":  "選一本作品，繼續上次停下來的地方。",
-    "books":  [
-                  {
-                      "id":  "k-on-aurora",
-                      "legacyIds":  [
-                                        "my-novel-library"
-                                    ],
-                      "title":  "K-ON！ aurora",
-                      "description":  "k-on追尋極光",
-                      "directory":  "books/k-on-aurora",
-                      "manifest":  "books/k-on-aurora/book.json",
-                      "cover":  "books/k-on-aurora/cover.png",
-                      "chapterCount":  14,
-                      "wordCount":  93077,
-                      "readingMinutes":  187
-                  },
-                  {
-                      "id":  "k-on-hachiman",
-                      "legacyIds":  [
-                                        "book-msdakgzm-l5od"
-                                    ],
-                      "title":  "K-ON！hachiman",
-                      "description":  "延續K-ON！aurora 梓、憂和純三人的畢業旅行(更新中...",
-                      "directory":  "books/k-on-hachiman",
-                      "manifest":  "books/k-on-hachiman/book.json",
-                      "cover":  "books/k-on-hachiman/cover.png",
-                      "chapterCount":  6,
-                      "wordCount":  19513,
-                      "readingMinutes":  40
-                  }
-              ],
-    "updatedAt":  "2026-08-08T12:18:22.8504482Z"
+  "title": "我的小說書架",
+  "description": "選一本作品，繼續上次停下來的地方。",
+  "books": [
+    {
+      "id": "k-on-aurora",
+      "legacyIds": [
+        "my-novel-library"
+      ],
+      "title": "K-ON！ aurora",
+      "description": "k-on追尋極光",
+      "directory": "books/k-on-aurora",
+      "manifest": "books/k-on-aurora/book.json",
+      "cover": "books/k-on-aurora/cover.png",
+      "chapterCount": 14,
+      "wordCount": 93077,
+      "readingMinutes": 187
+    },
+    {
+      "id": "k-on-hachiman",
+      "legacyIds": [
+        "book-msdakgzm-l5od"
+      ],
+      "title": "K-ON！hachiman",
+      "description": "延續K-ON！aurora 梓、憂和純三人的畢業旅行(更新中...",
+      "directory": "books/k-on-hachiman",
+      "manifest": "books/k-on-hachiman/book.json",
+      "cover": "books/k-on-hachiman/cover.png",
+      "chapterCount": 7,
+      "wordCount": 23747,
+      "readingMinutes": 48
+    }
+  ],
+  "updatedAt": "2026-08-08T13:15:24.494Z"
 }

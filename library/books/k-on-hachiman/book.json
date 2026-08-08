@@ -1,33 +1,37 @@
 {
-    "title":  "K-ON！hachiman",
-    "description":  "延續K-ON！aurora 梓、憂和純三人的畢業旅行(更新中...",
-    "chapters":  [
-                     {
-                         "title":  "序章　三張不同的車票",
-                         "file":  "chapters/00_三張不同的車票.md"
-                     },
-                     {
-                         "title":  "第一章　輪到梓站中間",
-                         "file":  "chapters/01_輪到梓站中間.md"
-                     },
-                     {
-                         "title":  "第二章　計畫外的一小時",
-                         "file":  "chapters/02_計畫外的一小時.md"
-                     },
-                     {
-                         "title":  "第三章　三個人的行程",
-                         "file":  "chapters/03_三個人的行程.md"
-                     },
-                     {
-                         "title":  "第四章　三人房裡的夜晚",
-                         "file":  "chapters/04_三人房裡的夜晚.md"
-                     },
-                     {
-                         "title":  "第五章　沒有極光的湖",
-                         "file":  "chapters/05_沒有極光的湖.md"
-                     }
-                 ],
-    "wordCount":  19513,
-    "readingMinutes":  40,
-    "updatedAt":  "2026-08-08T12:18:22.8494475Z"
+  "title": "K-ON！hachiman",
+  "description": "延續K-ON！aurora 梓、憂和純三人的畢業旅行(更新中...",
+  "chapters": [
+    {
+      "title": "序章　三張不同的車票",
+      "file": "chapters/00_三張不同的車票.md"
+    },
+    {
+      "title": "第一章　輪到梓站中間",
+      "file": "chapters/01_輪到梓站中間.md"
+    },
+    {
+      "title": "第二章　計畫外的一小時",
+      "file": "chapters/02_計畫外的一小時.md"
+    },
+    {
+      "title": "第三章　三個人的行程",
+      "file": "chapters/03_三個人的行程.md"
+    },
+    {
+      "title": "第四章　三人房裡的夜晚",
+      "file": "chapters/04_三人房裡的夜晚.md"
+    },
+    {
+      "title": "第五章　沒有極光的湖",
+      "file": "chapters/05_沒有極光的湖.md"
+    },
+    {
+      "title": "第六章　三個人都在",
+      "file": "chapters/06_三個人都在.md"
+    }
+  ],
+  "wordCount": 23747,
+  "readingMinutes": 48,
+  "updatedAt": "2026-08-08T13:15:24.405Z"
 }
