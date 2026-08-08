@@ -86,21 +86,7 @@
       if (!Array.isArray(catalog.books)) catalog.books = [];
       return;
     } catch (_) {}
-
-    try {
-      const legacy = JSON.parse(await readTextFile(libraryHandle, "library.json"));
-      catalog.books = [{
-        id: "my-novel-library",
-        title: legacy.title || "我的第一部小說",
-        description: legacy.description || "",
-        directory: ".",
-        manifest: "library.json",
-        cover: "images/modu-icon.png",
-        chapterCount: Array.isArray(legacy.chapters) ? legacy.chapters.length : 0
-      }];
-    } catch (_) {
-      catalog.books = [];
-    }
+    catalog.books = [];
     await saveCatalog();
   }
 
@@ -162,7 +148,7 @@
     if (!book) return;
     try {
       currentBook = book;
-      currentBookHandle = await directoryFromPath(libraryHandle, book.directory || ".", false);
+      currentBookHandle = await directoryFromPath(libraryHandle, book.directory, false);
       chaptersHandle = await currentBookHandle.getDirectoryHandle("chapters", { create: true });
       imagesHandle = await currentBookHandle.getDirectoryHandle("images", { create: true });
       try {
@@ -470,7 +456,7 @@
       const writer = await handle.createWritable();
       await writer.write(file);
       await writer.close();
-      currentBook.cover = (currentBook.directory && currentBook.directory !== "." ? currentBook.directory + "/" : "") + name;
+      currentBook.cover = currentBook.directory + "/" + name;
       await saveCatalog();
       displayCoverFile(file);
       showToast("作品封面已儲存，書架會顯示新封面。");

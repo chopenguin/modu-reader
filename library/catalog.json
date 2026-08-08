@@ -1,25 +1,31 @@
 {
-  "title": "我的小說書架",
-  "description": "選一本作品，繼續上次停下來的地方。",
-  "books": [
-    {
-      "id": "my-novel-library",
-      "title": "K-ON！ aurora",
-      "description": "k-on追尋極光",
-      "directory": ".",
-      "manifest": "library.json",
-      "cover": "cover.png",
-      "chapterCount": 14
-    },
-    {
-      "id": "book-msdakgzm-l5od",
-      "title": "K-ON！hachiman",
-      "description": "延續K-ON！aurora 梓、憂和純三人的畢業旅行(更新中...",
-      "directory": "books/book-msdakgzm-l5od",
-      "manifest": "books/book-msdakgzm-l5od/book.json",
-      "cover": "books/book-msdakgzm-l5od/cover.png",
-      "chapterCount": 5
-    }
-  ],
-  "updatedAt": "2026-08-07T14:30:55.464Z"
+    "title":  "我的小說書架",
+    "description":  "選一本作品，繼續上次停下來的地方。",
+    "books":  [
+                  {
+                      "id":  "k-on-aurora",
+                      "legacyIds":  [
+                                        "my-novel-library"
+                                    ],
+                      "title":  "K-ON！ aurora",
+                      "description":  "k-on追尋極光",
+                      "directory":  "books/k-on-aurora",
+                      "manifest":  "books/k-on-aurora/book.json",
+                      "cover":  "books/k-on-aurora/cover.png",
+                      "chapterCount":  14
+                  },
+                  {
+                      "id":  "book-msdakgzm-l5od",
+                      "legacyIds":  [
+
+                                    ],
+                      "title":  "K-ON！hachiman",
+                      "description":  "延續K-ON！aurora 梓、憂和純三人的畢業旅行(更新中...",
+                      "directory":  "books/book-msdakgzm-l5od",
+                      "manifest":  "books/book-msdakgzm-l5od/book.json",
+                      "cover":  "books/book-msdakgzm-l5od/cover.png",
+                      "chapterCount":  6
+                  }
+              ],
+    "updatedAt":  "2026-08-08T10:56:12.9455313Z"
 }

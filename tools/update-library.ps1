@@ -3,7 +3,6 @@ $ErrorActionPreference = "Stop"
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $libraryRoot = Join-Path $projectRoot "library"
 $catalogPath = Join-Path $libraryRoot "catalog.json"
-$legacyManifestPath = Join-Path $libraryRoot "library.json"
 
 if (-not (Test-Path -LiteralPath $libraryRoot)) {
     New-Item -ItemType Directory -Path $libraryRoot -Force | Out-Null
@@ -13,30 +12,19 @@ if (Test-Path -LiteralPath $catalogPath) {
     $catalog = Get-Content -LiteralPath $catalogPath -Raw -Encoding UTF8 | ConvertFrom-Json
 }
 else {
-    $legacy = if (Test-Path -LiteralPath $legacyManifestPath) {
-        Get-Content -LiteralPath $legacyManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
-    }
-    else { $null }
-    $legacyTitle = if ($legacy -and $legacy.title) { [string]$legacy.title } else { "My First Novel" }
-    $legacyDescription = if ($legacy -and $legacy.description) { [string]$legacy.description } else { "" }
     $catalog = [pscustomobject]@{
         title = "My Novel Shelf"
         description = "Choose a book and continue reading."
-        books = @([pscustomobject]@{
-            id = "my-novel-library"
-            title = $legacyTitle
-            description = $legacyDescription
-            directory = "."
-            manifest = "library.json"
-            cover = "images/modu-icon.png"
-            chapterCount = 0
-        })
+        books = @()
     }
 }
 
 $totalChapters = 0
 $updatedBooks = foreach ($book in @($catalog.books)) {
     $manifestRelative = if ($book.manifest) { [string]$book.manifest } else { "books/$($book.id)/book.json" }
+    if ($manifestRelative -notmatch '^books/[^/]+/book\.json$') {
+        throw "Book '$($book.id)' must use library/books/<book-id>/book.json."
+    }
     $manifestPath = Join-Path $libraryRoot ($manifestRelative -replace '/', '\')
     $bookRoot = Split-Path -Parent $manifestPath
     $chapterRoot = Join-Path $bookRoot "chapters"
@@ -88,11 +76,13 @@ $updatedBooks = foreach ($book in @($catalog.books)) {
 
     $chapterTotal = @($chapters).Count
     $totalChapters += $chapterTotal
+    $legacyIds = @($book.legacyIds | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
     [ordered]@{
         id = [string]$book.id
+        legacyIds = $legacyIds
         title = $bookTitle
         description = $bookDescription
-        directory = if ($book.directory) { [string]$book.directory } else { (Split-Path -Parent $manifestRelative) -replace '\', '/' }
+        directory = $manifestRelative -replace '/book\.json$', ''
         manifest = $manifestRelative
         cover = if ($book.cover) { [string]$book.cover } else { "" }
         chapterCount = $chapterTotal

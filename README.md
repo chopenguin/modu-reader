@@ -10,12 +10,14 @@ github-pages-reader/
 ├─ admin.html                       電腦書庫管理頁
 ├─ library/
 │  ├─ catalog.json                 全部作品的書架清單
-│  ├─ library.json                 原有第一部作品的章節清單
-│  ├─ chapters/                    原有第一部作品的章節
-│  ├─ images/                      原有第一部作品的圖片與封面
 │  └─ books/
+│     ├─ k-on-aurora/
+│     │  ├─ book.json              Aurora 的章節清單
+│     │  ├─ cover.png              Aurora 封面
+│     │  ├─ chapters/              Aurora 章節
+│     │  └─ images/                Aurora 正文圖片
 │     └─ book-作品代號/
-│        ├─ book.json              新作品的章節清單
+│        ├─ book.json              該作品的章節清單
 │        ├─ cover.png              該作品封面（副檔名可能不同）
 │        ├─ chapters/              該作品章節
 │        └─ images/                該作品正文圖片
@@ -23,7 +25,7 @@ github-pages-reader/
 └─ 啟動本機管理.cmd                在電腦 Chrome 開啟管理頁
 ```
 
-原有小說維持原本位置，不需要移動正文或圖片；從管理頁新增的作品會放進各自獨立的 `library/books/` 子資料夾。
+所有作品都使用完全相同的 `library/books/<作品代號>/` 結構。第一本 K-ON! Aurora 沒有例外路徑，新增更多作品時不需要另外判斷第一本。
 
 ## 在電腦新增一部作品
 

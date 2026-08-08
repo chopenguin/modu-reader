@@ -36,6 +36,30 @@
     }
   }
 
+  function findBook(bookId) {
+    return catalog.books.find((book) => book.id === bookId || (Array.isArray(book.legacyIds) && book.legacyIds.includes(bookId)));
+  }
+
+  function migrateProgressAliases() {
+    const store = loadProgressStore();
+    let changed = false;
+    catalog.books.forEach((book) => {
+      const aliases = Array.isArray(book.legacyIds) ? book.legacyIds : [];
+      if (!store.books[book.id]) {
+        const previousId = aliases.find((id) => store.books[id]);
+        if (previousId) {
+          store.books[book.id] = store.books[previousId];
+          changed = true;
+        }
+      }
+      if (aliases.includes(store.lastBookId)) {
+        store.lastBookId = book.id;
+        changed = true;
+      }
+    });
+    if (changed) localStorage.setItem(progressKey, JSON.stringify(store));
+  }
+
   function saveSettings() {
     localStorage.setItem("modu-pages-settings", JSON.stringify(settings));
   }
@@ -112,10 +136,17 @@
     try {
       catalog = await fetchJson(new URL("library/catalog.json", document.baseURI));
       if (!Array.isArray(catalog.books)) catalog.books = [];
+      migrateProgressAliases();
       renderShelf();
       const requestedBook = new URL(location.href).searchParams.get("book");
-      if (requestedBook && catalog.books.some((book) => book.id === requestedBook)) {
-        await openBook(requestedBook, false);
+      const requestedEntry = requestedBook && findBook(requestedBook);
+      if (requestedEntry) {
+        if (requestedEntry.id !== requestedBook) {
+          const url = new URL(location.href);
+          url.searchParams.set("book", requestedEntry.id);
+          history.replaceState({ book: requestedEntry.id }, "", url);
+        }
+        await openBook(requestedEntry.id, false);
       }
     } catch (error) {
       $("#bookGrid").innerHTML = '<div class="shelf-empty"><h2>書架尚未準備好</h2><p>' +
@@ -124,7 +155,7 @@
   }
 
   async function openBook(bookId, updateHistory = true) {
-    const book = catalog.books.find((item) => item.id === bookId);
+    const book = findBook(bookId);
     if (!book) return;
     if (currentBook) saveProgress();
     const token = ++loadToken;
