@@ -44,6 +44,10 @@
           <input id="chapterFiles" type="file" accept=".md,.markdown,.txt" multiple hidden>
           <nav class="admin-chapter-list" id="adminChapterList"></nav>
           <button class="sync-button" id="syncLibrary">重新整理章節清單</button>
+          <div class="danger-zone">
+            <p>刪除作品會一併移除它的封面、全部章節與圖片。</p>
+            <button class="danger-button wide" id="deleteBook" type="button">刪除這部作品</button>
+          </div>
           </div>
         </section>
       </aside>
@@ -62,6 +66,7 @@
             <div><span class="editor-file-label">正在編輯</span><strong id="editorFileName">—</strong></div>
             <div class="editor-actions">
               <button class="insert-image-button" id="insertImage">＋ 在游標位置插入圖片</button>
+              <button class="danger-button" id="deleteChapter">刪除章節</button>
               <button class="primary-button" id="saveChapter">儲存章節</button>
             </div>
           </div>

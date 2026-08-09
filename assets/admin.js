@@ -305,6 +305,28 @@
     }
   }
 
+  async function deleteCurrentChapter() {
+    if (!currentChapter || !chaptersHandle) return;
+    const chapterName = currentChapter.name;
+    const warning = dirty
+      ? "章節「" + chapterName + "」有尚未儲存的修改。確定要直接刪除嗎？"
+      : "確定要刪除章節「" + chapterName + "」嗎？";
+    if (!window.confirm(warning + "\n\n刪除後無法從管理頁復原；章節使用過的圖片會保留。")) return;
+    try {
+      setStatus("正在刪除章節…");
+      await chaptersHandle.removeEntry(chapterName);
+      currentChapter = null;
+      dirty = false;
+      resetEditor();
+      await refreshChapterList(true);
+      setStatus("已刪除章節：" + chapterName);
+      showToast("章節已刪除，作品統計與書架清單也已更新。");
+    } catch (error) {
+      setStatus("刪除失敗");
+      showToast(error.message || "無法刪除章節。");
+    }
+  }
+
   function sanitizeImageName(fileName) {
     const dot = fileName.lastIndexOf(".");
     const extension = dot >= 0 ? fileName.slice(dot).toLowerCase() : "";
@@ -437,6 +459,63 @@
     }
   }
 
+  async function deleteCurrentBook() {
+    if (!currentBook || !libraryHandle) return;
+    const book = currentBook;
+    const title = book.title || "未命名作品";
+    const parts = String(book.directory || "").split("/").filter(Boolean);
+    if (parts.length !== 2 || parts[0] !== "books" || !/^[a-z0-9][a-z0-9-]*$/i.test(parts[1])) {
+      showToast("作品資料夾路徑不安全，已取消刪除。");
+      return;
+    }
+    if (!window.confirm(
+      "確定要刪除作品「" + title + "」嗎？\n\n" +
+      "它的封面、全部章節與圖片都會永久刪除，且無法從管理頁復原。"
+    )) return;
+    try {
+      setStatus("正在刪除作品…");
+      const deletedIndex = catalog.books.findIndex((item) => item.id === book.id);
+      const originalBooks = catalog.books.slice();
+      catalog.books = catalog.books.filter((item) => item.id !== book.id);
+      await saveCatalog();
+      const booksHandle = await libraryHandle.getDirectoryHandle("books");
+      try {
+        await booksHandle.removeEntry(parts[1], { recursive: true });
+      } catch (error) {
+        catalog.books = originalBooks;
+        await saveCatalog();
+        throw error;
+      }
+
+      if (coverPreviewUrl) URL.revokeObjectURL(coverPreviewUrl);
+      coverPreviewUrl = "";
+      currentBook = null;
+      currentBookHandle = null;
+      chaptersHandle = null;
+      imagesHandle = null;
+      chapterEntries = [];
+      currentChapter = null;
+      manifest = { title: "未命名作品", description: "", chapters: [] };
+      dirty = false;
+      $("#bookSettings").hidden = true;
+      $("#adminChapterList").innerHTML = "";
+      resetEditor();
+      renderBookList();
+
+      if (catalog.books.length) {
+        const nextIndex = Math.min(Math.max(deletedIndex, 0), catalog.books.length - 1);
+        await selectBook(catalog.books[nextIndex].id, true);
+      } else {
+        $("#editorEmptyHint").textContent = "書架目前沒有作品；按左側「＋ 新增作品」即可建立一本新書。";
+        setStatus("作品已刪除，書架目前是空的");
+      }
+      showToast("作品「" + title + "」及其資料夾已刪除。");
+    } catch (error) {
+      setStatus("刪除失敗");
+      showToast(error.message || "無法刪除作品。");
+    }
+  }
+
   function coverExtension(file) {
     const map = { "image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp" };
     return map[file.type] || "";
@@ -516,6 +595,8 @@
   $("#chapterEditor").addEventListener("click", updateCursorPosition);
   $("#chapterEditor").addEventListener("keyup", updateCursorPosition);
   $("#saveChapter").addEventListener("click", saveCurrentChapter);
+  $("#deleteChapter").addEventListener("click", deleteCurrentChapter);
+  $("#deleteBook").addEventListener("click", deleteCurrentBook);
   $("#insertImage").addEventListener("click", () => {
     if (!currentChapter) return;
     resetPendingImage();
