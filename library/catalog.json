@@ -29,7 +29,18 @@
       "chapterCount": 8,
       "wordCount": 26505,
       "readingMinutes": 54
+    },
+    {
+      "id": "book-mslpefmv-1cvl",
+      "title": "K-ON！ college",
+      "description": "輕音部的大學生活(連載中...",
+      "directory": "books/book-mslpefmv-1cvl",
+      "manifest": "books/book-mslpefmv-1cvl/book.json",
+      "cover": "books/book-mslpefmv-1cvl/cover.png",
+      "chapterCount": 1,
+      "wordCount": 2693,
+      "readingMinutes": 6
     }
   ],
-  "updatedAt": "2026-08-09T00:45:48.559Z"
+  "updatedAt": "2026-08-09T11:18:33.440Z"
 }
