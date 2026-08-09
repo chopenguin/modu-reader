@@ -35,15 +35,15 @@
       "legacyIds": [
         "book-mslpefmv-1cvl"
       ],
-      "title": "K-ON！ college",
+      "title": "K-ON！college",
       "description": "輕音部的大學生活(連載中...",
       "directory": "books/k-on-college",
       "manifest": "books/k-on-college/book.json",
       "cover": "books/k-on-college/cover.png",
       "chapterCount": 1,
-      "wordCount": 2693,
-      "readingMinutes": 6
+      "wordCount": 6234,
+      "readingMinutes": 13
     }
   ],
-  "updatedAt": "2026-08-09T12:50:52.465Z"
+  "updatedAt": "2026-08-09T13:01:40.148Z"
 }

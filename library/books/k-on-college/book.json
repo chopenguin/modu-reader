@@ -1,13 +1,13 @@
 {
-  "title": "K-ON！ college",
+  "title": "K-ON！college",
   "description": "輕音部的大學生活(連載中...",
   "chapters": [
     {
-      "title": "第一話　集合地點",
-      "file": "chapters/01_第一話_集合地點.md"
+      "title": "第一話　二十分鐘的放學後",
+      "file": "chapters/01_第一話_二十分鐘的放學後.md"
     }
   ],
-  "wordCount": 2693,
-  "readingMinutes": 6,
-  "updatedAt": "2026-08-09T12:18:44.741Z"
+  "wordCount": 6234,
+  "readingMinutes": 13,
+  "updatedAt": "2026-08-09T13:01:36.314Z"
 }
