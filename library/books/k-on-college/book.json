@@ -1,26 +1,26 @@
 {
-    "title":  "K-ON！college",
-    "description":  "輕音部的大學生活(連載中...",
-    "readingMode":  "episodes",
-    "chapters":  [
-                     {
-                         "title":  "第一話　二十分鐘的放學後",
-                         "file":  "chapters/01_第一話_二十分鐘的放學後.md"
-                     },
-                     {
-                         "title":  "第二話　四個人的一格",
-                         "file":  "chapters/02_第二話_四個人的一格.md"
-                     },
-                     {
-                         "title":  "第三話　兩間房的晚安",
-                         "file":  "chapters/03_第三話_兩間房的晚安.md"
-                     },
-                     {
-                         "title":  "第四話　今天上了什麼課？",
-                         "file":  "chapters/04_第四話_今天上了什麼課.md"
-                     }
-                 ],
-    "wordCount":  28908,
-    "readingMinutes":  58,
-    "updatedAt":  "2026-08-12T11:52:00.8745139Z"
+  "title": "K-ON！college",
+  "description": "輕音部的大學生活(連載中...",
+  "readingMode": "episodes",
+  "chapters": [
+    {
+      "title": "第一話　二十分鐘的放學後",
+      "file": "chapters/01_第一話_二十分鐘的放學後.md"
+    },
+    {
+      "title": "第二話　四個人的一格",
+      "file": "chapters/02_第二話_四個人的一格.md"
+    },
+    {
+      "title": "第三話　兩間房的晚安",
+      "file": "chapters/03_第三話_兩間房的晚安.md"
+    },
+    {
+      "title": "第四話　今天上了什麼課？",
+      "file": "chapters/04_第四話_今天上了什麼課.md"
+    }
+  ],
+  "wordCount": 28908,
+  "readingMinutes": 58,
+  "updatedAt": "2026-08-12T12:00:11.992Z"
 }

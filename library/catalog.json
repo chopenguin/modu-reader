@@ -1,52 +1,52 @@
 {
-    "title":  "我的小說書架",
-    "description":  "選一本作品，繼續上次停下來的地方。",
-    "books":  [
-                  {
-                      "id":  "k-on-aurora",
-                      "legacyIds":  [
-                                        "my-novel-library"
-                                    ],
-                      "title":  "K-ON！ aurora",
-                      "description":  "k-on追尋極光",
-                      "readingMode":  "continuous",
-                      "directory":  "books/k-on-aurora",
-                      "manifest":  "books/k-on-aurora/book.json",
-                      "cover":  "books/k-on-aurora/cover.png",
-                      "chapterCount":  14,
-                      "wordCount":  93077,
-                      "readingMinutes":  187
-                  },
-                  {
-                      "id":  "k-on-hachiman",
-                      "legacyIds":  [
-                                        "book-msdakgzm-l5od"
-                                    ],
-                      "title":  "K-ON！hachiman",
-                      "description":  "延續K-ON！aurora 梓、憂和純三人的畢業旅行",
-                      "readingMode":  "continuous",
-                      "directory":  "books/k-on-hachiman",
-                      "manifest":  "books/k-on-hachiman/book.json",
-                      "cover":  "books/k-on-hachiman/cover.png",
-                      "chapterCount":  8,
-                      "wordCount":  26505,
-                      "readingMinutes":  54
-                  },
-                  {
-                      "id":  "k-on-college",
-                      "legacyIds":  [
-                                        "book-mslpefmv-1cvl"
-                                    ],
-                      "title":  "K-ON！college",
-                      "description":  "輕音部的大學生活(連載中...",
-                      "readingMode":  "episodes",
-                      "directory":  "books/k-on-college",
-                      "manifest":  "books/k-on-college/book.json",
-                      "cover":  "books/k-on-college/cover.png",
-                      "chapterCount":  4,
-                      "wordCount":  28908,
-                      "readingMinutes":  58
-                  }
-              ],
-    "updatedAt":  "2026-08-12T11:52:00.8755129Z"
+  "title": "我的小說書架",
+  "description": "選一本作品，繼續上次停下來的地方。",
+  "books": [
+    {
+      "id": "k-on-aurora",
+      "legacyIds": [
+        "my-novel-library"
+      ],
+      "title": "K-ON！ aurora",
+      "description": "k-on追尋極光",
+      "readingMode": "continuous",
+      "directory": "books/k-on-aurora",
+      "manifest": "books/k-on-aurora/book.json",
+      "cover": "books/k-on-aurora/cover.png",
+      "chapterCount": 14,
+      "wordCount": 93077,
+      "readingMinutes": 187
+    },
+    {
+      "id": "k-on-hachiman",
+      "legacyIds": [
+        "book-msdakgzm-l5od"
+      ],
+      "title": "K-ON！hachiman",
+      "description": "延續K-ON！aurora 梓、憂和純三人的畢業旅行",
+      "readingMode": "continuous",
+      "directory": "books/k-on-hachiman",
+      "manifest": "books/k-on-hachiman/book.json",
+      "cover": "books/k-on-hachiman/cover.png",
+      "chapterCount": 8,
+      "wordCount": 26505,
+      "readingMinutes": 54
+    },
+    {
+      "id": "k-on-college",
+      "legacyIds": [
+        "book-mslpefmv-1cvl"
+      ],
+      "title": "K-ON！college",
+      "description": "輕音部的大學生活(連載中...",
+      "readingMode": "episodes",
+      "directory": "books/k-on-college",
+      "manifest": "books/k-on-college/book.json",
+      "cover": "books/k-on-college/cover.png",
+      "chapterCount": 4,
+      "wordCount": 28908,
+      "readingMinutes": 58
+    }
+  ],
+  "updatedAt": "2026-08-12T12:00:12.082Z"
 }
