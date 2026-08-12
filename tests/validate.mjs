@@ -56,6 +56,9 @@ assert.match(adminHtml, /id="chooseCover"/);
 assert.match(adminHtml, /在游標位置插入圖片/);
 assert.match(adminHtml, /id="deleteBook"/);
 assert.match(adminHtml, /id="deleteChapter"/);
+assert.match(adminHtml, /id="readingMode"/);
+assert.match(indexHtml, /id="episodePicker"/);
+assert.match(indexHtml, /id="chooseEpisodes"/);
 assert.match(adminJs, /showDirectoryPicker/);
 assert.match(adminJs, /selectionStart/);
 assert.match(adminJs, /\.\.\/images\//);
@@ -76,6 +79,8 @@ assert.match(readerJs, /chapterFile/);
 assert.match(readerJs, /migrateProgressAliases/);
 assert.match(readerJs, /formatWordCount/);
 assert.match(readerJs, /formatReadingTime/);
+assert.match(readerJs, /renderEpisodePicker/);
+assert.match(readerJs, /openEpisode/);
 assert.match(markdownJs, /story-image/);
 assert.doesNotMatch(adminJs, /readTextFile\(libraryHandle, "library\.json"/);
 assert.doesNotMatch(updateScript, /legacyManifestPath|manifest = "library\.json"/);
@@ -118,6 +123,8 @@ for (const book of catalog.books) {
   await exists(`library/${book.manifest}`);
   if (book.cover) await exists(`library/${book.cover}`);
   const manifest = JSON.parse(await readFile(new URL(`library/${book.manifest}`, root), "utf8"));
+  assert.ok(["continuous", "episodes"].includes(book.readingMode), `${book.id} catalog readingMode should be valid`);
+  assert.equal(manifest.readingMode, book.readingMode, `${book.id} readingMode should match its manifest`);
   assert.ok(Array.isArray(manifest.chapters), `${book.id} chapters should be an array`);
   assert.equal(Number(book.chapterCount), manifest.chapters.length, `${book.id} chapterCount should match`);
   let calculatedWords = 0;
@@ -143,5 +150,7 @@ for (const book of catalog.books) {
   assert.equal(Number(book.readingMinutes), calculatedMinutes, `${book.id} catalog readingMinutes should match its word count`);
   totalChapters += manifest.chapters.length;
 }
+
+assert.equal(catalog.books.find((book) => book.id === "k-on-college")?.readingMode, "episodes", "K-ON college should use episode selection");
 
 console.log(`Validated multi-book GitHub Pages reader with ${catalog.books.length} book(s) and ${totalChapters} chapter(s).`);

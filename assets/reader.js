@@ -14,6 +14,8 @@
   let catalog = { title: "我的小說書架", description: "選一本作品開始閱讀。", books: [] };
   let currentBook = null;
   let chapters = [];
+  let readingMode = "continuous";
+  let currentEpisodeIndex = -1;
   let saveTimer = 0;
   let loadToken = 0;
   let restoring = false;
@@ -128,6 +130,7 @@
     $("#bookGrid").innerHTML = catalog.books.map((book) => {
       const saved = store.books[book.id] || {};
       const percent = Math.max(0, Math.min(100, Math.round(Number(saved.scrollRatio || 0) * 100)));
+      const unit = book.readingMode === "episodes" ? "話" : "個章節";
       const cover = bookCoverUrl(book);
       const coverHtml = cover
         ? '<img src="' + ModuMarkdown.escapeHtml(cover) + '" alt="' + ModuMarkdown.escapeHtml(book.title || "作品封面") + '">'
@@ -137,7 +140,7 @@
         '<span class="book-card-copy"><small>' + (percent ? "繼續閱讀 · " + percent + "%" : "尚未開始") + '</small>' +
         '<strong>' + ModuMarkdown.escapeHtml(book.title || "未命名作品") + '</strong>' +
         '<span>' + ModuMarkdown.escapeHtml(book.description || "點一下翻開作品。") + '</span>' +
-        '<i class="book-meta"><span>' + (Number(book.chapterCount) || 0) + ' 個章節</span>' +
+        '<i class="book-meta"><span>' + (Number(book.chapterCount) || 0) + ' ' + unit + '</span>' +
         '<span>' + formatWordCount(book.wordCount) + '</span>' +
         '<span>' + formatReadingTime(book.readingMinutes) + '</span></i></span></button>';
     }).join("");
@@ -153,6 +156,7 @@
       migrateProgressAliases();
       renderShelf();
       const requestedBook = new URL(location.href).searchParams.get("book");
+      const requestedEpisode = new URL(location.href).searchParams.get("episode") || "";
       const requestedEntry = requestedBook && findBook(requestedBook);
       if (requestedEntry) {
         if (requestedEntry.id !== requestedBook) {
@@ -160,7 +164,7 @@
           url.searchParams.set("book", requestedEntry.id);
           history.replaceState({ book: requestedEntry.id }, "", url);
         }
-        await openBook(requestedEntry.id, false);
+        await openBook(requestedEntry.id, false, requestedEpisode);
       }
     } catch (error) {
       $("#bookGrid").innerHTML = '<div class="shelf-empty"><h2>書架尚未準備好</h2><p>' +
@@ -168,15 +172,31 @@
     }
   }
 
-  async function openBook(bookId, updateHistory = true) {
+  async function loadChapter(chapter) {
+    if (chapter.parsed) return chapter;
+    chapter.content = await fetchText(chapter.chapterUrl);
+    chapter.parsed = ModuMarkdown.parse(chapter.content, {
+      baseUrl: chapter.chapterUrl,
+      idPrefix: currentBook.id + "-chapter-" + (chapter.index + 1)
+    });
+    return chapter;
+  }
+
+  async function openBook(bookId, updateHistory = true, requestedEpisode = "") {
     const book = findBook(bookId);
     if (!book) return;
     if (currentBook) saveProgress();
     const token = ++loadToken;
     currentBook = book;
     chapters = [];
+    readingMode = book.readingMode === "episodes" ? "episodes" : "continuous";
+    currentEpisodeIndex = -1;
     shelf.hidden = true;
     shell.hidden = false;
+    $("#episodePicker").hidden = true;
+    $("#chooseEpisodes").hidden = true;
+    $("#searchButton").hidden = false;
+    article.hidden = false;
     viewport.scrollTop = 0;
     article.innerHTML = '<div class="loading-state"><img src="assets/modu-icon.png" alt=""><h1>正在翻開書頁</h1><p>載入作品與章節中⋯⋯</p></div>';
     chapterList.innerHTML = '<div class="chapter-skeleton"></div><div class="chapter-skeleton short"></div>';
@@ -184,6 +204,7 @@
     if (updateHistory) {
       const url = new URL(location.href);
       url.searchParams.set("book", book.id);
+      url.searchParams.delete("episode");
       history.pushState({ book: book.id }, "", url);
     }
 
@@ -193,28 +214,35 @@
       if (token !== loadToken) return;
       if (!Array.isArray(manifest.chapters) || !manifest.chapters.length) throw new Error("這部作品還沒有章節");
       const manifestBase = new URL("./", manifestUrl);
-      const loaded = await Promise.all(manifest.chapters.map(async (chapter, index) => {
+      readingMode = manifest.readingMode === "episodes" || book.readingMode === "episodes" ? "episodes" : "continuous";
+      const definitions = manifest.chapters.map((chapter, index) => {
         const file = chapter.file;
         const chapterUrl = new URL(file, manifestBase);
-        const content = await fetchText(chapterUrl);
         const title = chapter.title || ModuMarkdown.titleFromFile(file);
-        const parsed = ModuMarkdown.parse(content, {
-          baseUrl: chapterUrl,
-          idPrefix: book.id + "-chapter-" + (index + 1)
-        });
-        return { index, file, title, content, parsed };
-      }));
+        return { index, file, title, chapterUrl, content: "", parsed: null };
+      });
+      const loaded = readingMode === "continuous"
+        ? await Promise.all(definitions.map((chapter) => loadChapter(chapter)))
+        : definitions;
       if (token !== loadToken) return;
       chapters = loaded;
       currentBook.title = manifest.title || book.title;
       currentBook.description = manifest.description || book.description;
       currentBook.chapterCount = chapters.length;
+      currentBook.readingMode = readingMode;
       document.title = "墨讀｜" + currentBook.title;
       $("#libraryTitle").textContent = currentBook.title;
       $("#libraryDescription").textContent = currentBook.description || "從電腦整理，在任何裝置安靜閱讀。";
-      $("#chapterCount").textContent = chapters.length + " 個章節";
+      $("#chapterCount").textContent = chapters.length + (readingMode === "episodes" ? " 話" : " 個章節");
+      $("#chooseEpisodes").hidden = readingMode !== "episodes";
+      $("#searchInput").placeholder = readingMode === "episodes" ? "搜尋目前這一話…" : "搜尋所有章節…";
       renderBook();
-      restoreProgress();
+      if (readingMode === "episodes") {
+        const requestedIndex = chapters.findIndex((chapter) => chapter.file === requestedEpisode);
+        if (requestedIndex >= 0) await openEpisode(requestedIndex, false);
+      } else {
+        restoreProgress();
+      }
     } catch (error) {
       article.innerHTML = '<div class="error-state"><h1>作品尚未準備好</h1><p>' +
         ModuMarkdown.escapeHtml(error.message) + "。請在電腦管理頁確認章節與作品資料。</p></div>";
@@ -223,37 +251,170 @@
   }
 
   function renderBook() {
+    const saved = loadProgressStore().books[currentBook.id] || {};
     chapterList.innerHTML = chapters.map((chapter) =>
       '<button class="chapter-link" data-chapter="' + chapter.index + '">' +
       "<small>" + String(chapter.index + 1).padStart(2, "0") + "</small>" +
-      "<span>" + ModuMarkdown.escapeHtml(chapter.title) + "</span></button>"
+      "<span>" + ModuMarkdown.escapeHtml(chapter.title) + "</span>" +
+      (readingMode === "episodes" && saved.chapterFile === chapter.file ? '<em class="last-read-note">上次讀到</em>' : "") + "</button>"
     ).join("");
-    article.innerHTML = chapters.map((chapter) =>
-      '<section class="chapter-section" data-chapter="' + chapter.index + '" data-file="' + ModuMarkdown.escapeHtml(chapter.file) + '" id="book-chapter-' + chapter.index + '">' +
-      chapter.parsed.html + "</section>"
-    ).join("");
+    chapterList.querySelectorAll("button").forEach((button) => {
+      button.addEventListener("click", () => goToChapter(Number(button.dataset.chapter)));
+    });
+    if (readingMode === "episodes") {
+      renderEpisodePicker();
+      return;
+    }
+    article.hidden = false;
+    $("#episodePicker").hidden = true;
+    article.innerHTML = chapters.map((chapter) => chapterSectionHtml(chapter)).join("");
+    prepareRenderedArticle();
+  }
 
+  function chapterSectionHtml(chapter) {
+    return '<section class="chapter-section" data-chapter="' + chapter.index + '" data-file="' + ModuMarkdown.escapeHtml(chapter.file) + '" id="book-chapter-' + chapter.index + '">' +
+      chapter.parsed.html + "</section>";
+  }
+
+  function prepareRenderedArticle() {
     article.querySelectorAll(".chapter-section").forEach((section) => {
       let blockIndex = 0;
       section.querySelectorAll("h1,h2,h3,h4,h5,h6,p,blockquote,pre,figure,li,hr").forEach((block) => {
         block.dataset.readingBlock = String(blockIndex++);
       });
     });
-    chapterList.querySelectorAll("button").forEach((button) => {
-      button.addEventListener("click", () => goToChapter(Number(button.dataset.chapter)));
-    });
     article.querySelectorAll("img").forEach((image) => image.addEventListener("click", () => openLightbox(image)));
     $("#readerEnd").hidden = false;
     updateProgress();
   }
 
+  function renderEpisodePicker() {
+    const saved = loadProgressStore().books[currentBook.id] || {};
+    const percent = Math.max(0, Math.min(100, Math.round(Number(saved.scrollRatio || 0) * 100)));
+    $("#episodeList").innerHTML = chapters.map((chapter) => {
+      const isLastRead = saved.chapterFile === chapter.file;
+      return '<button class="episode-card" data-chapter="' + chapter.index + '">' +
+        '<span class="episode-number">' + String(chapter.index + 1).padStart(2, "0") + '</span>' +
+        '<span class="episode-copy"><strong>' + ModuMarkdown.escapeHtml(chapter.title) + '</strong><small>第 ' + (chapter.index + 1) + ' 話</small></span>' +
+        (isLastRead ? '<span class="episode-last-read">上次讀到' + (percent ? " · " + percent + "%" : "") + '</span>' : "") +
+        '</button>';
+    }).join("");
+    $("#episodeList").querySelectorAll("button").forEach((button) => {
+      button.addEventListener("click", () => openEpisode(Number(button.dataset.chapter)));
+    });
+    showEpisodePicker(false);
+  }
+
+  function showEpisodePicker(updateHistory = true) {
+    if (readingMode !== "episodes") return;
+    if (currentEpisodeIndex >= 0) saveProgress();
+    currentEpisodeIndex = -1;
+    article.hidden = true;
+    $("#episodePicker").hidden = false;
+    $("#readerEnd").hidden = true;
+    $("#chooseEpisodes").hidden = true;
+    $("#searchButton").hidden = true;
+    $("#currentChapter").textContent = "選擇一話開始閱讀";
+    $("#readingProgress").style.width = "0%";
+    $("#progressNumber").textContent = "0%";
+    viewport.scrollTop = 0;
+    chapterList.querySelectorAll("button").forEach((button) => button.classList.remove("active"));
+    renderEpisodePickerStatus();
+    if (updateHistory) {
+      const url = new URL(location.href);
+      url.searchParams.set("book", currentBook.id);
+      url.searchParams.delete("episode");
+      history.pushState({ book: currentBook.id }, "", url);
+    }
+  }
+
+  function renderEpisodePickerStatus() {
+    const saved = loadProgressStore().books[currentBook.id] || {};
+    const percent = Math.max(0, Math.min(100, Math.round(Number(saved.scrollRatio || 0) * 100)));
+    $("#episodeList").querySelectorAll(".episode-card").forEach((button) => {
+      const chapter = chapters[Number(button.dataset.chapter)];
+      let badge = button.querySelector(".episode-last-read");
+      const isLastRead = chapter && saved.chapterFile === chapter.file;
+      if (isLastRead && !badge) {
+        badge = document.createElement("span");
+        badge.className = "episode-last-read";
+        button.appendChild(badge);
+      }
+      if (badge) {
+        badge.hidden = !isLastRead;
+        badge.textContent = "上次讀到" + (percent ? " · " + percent + "%" : "");
+      }
+    });
+    chapterList.querySelectorAll("button").forEach((button) => {
+      const chapter = chapters[Number(button.dataset.chapter)];
+      let note = button.querySelector(".last-read-note");
+      const isLastRead = chapter && saved.chapterFile === chapter.file;
+      if (isLastRead && !note) {
+        note = document.createElement("em");
+        note.className = "last-read-note";
+        button.appendChild(note);
+      }
+      if (note) {
+        note.hidden = !isLastRead;
+        note.textContent = "上次讀到";
+      }
+    });
+  }
+
+  async function openEpisode(index, updateHistory = true) {
+    const chapter = chapters[index];
+    if (!chapter || readingMode !== "episodes") return;
+    const token = loadToken;
+    const bookId = currentBook.id;
+    if (currentEpisodeIndex >= 0 && currentEpisodeIndex !== index) saveProgress();
+    currentEpisodeIndex = index;
+    $("#episodePicker").hidden = true;
+    article.hidden = false;
+    $("#chooseEpisodes").hidden = false;
+    $("#searchButton").hidden = false;
+    $("#readerEnd").hidden = true;
+    article.innerHTML = '<div class="loading-state"><img src="assets/modu-icon.png" alt=""><h1>正在載入這一話</h1><p>' + ModuMarkdown.escapeHtml(chapter.title) + '</p></div>';
+    viewport.scrollTop = 0;
+    try {
+      await loadChapter(chapter);
+      if (token !== loadToken || !currentBook || currentBook.id !== bookId || currentEpisodeIndex !== index) return;
+      article.innerHTML = chapterSectionHtml(chapter);
+      prepareRenderedArticle();
+      chapterList.querySelectorAll("button").forEach((button) => {
+        button.classList.toggle("active", Number(button.dataset.chapter) === index);
+      });
+      if (updateHistory) {
+        const url = new URL(location.href);
+        url.searchParams.set("book", currentBook.id);
+        url.searchParams.set("episode", chapter.file);
+        history.pushState({ book: currentBook.id, episode: chapter.file }, "", url);
+      }
+      const saved = loadProgressStore().books[currentBook.id];
+      if (saved && saved.chapterFile === chapter.file) restoreProgress();
+      else {
+        viewport.scrollTop = 0;
+        updateProgress();
+        saveProgress();
+      }
+    } catch (error) {
+      article.innerHTML = '<div class="error-state"><h1>這一話無法開啟</h1><p>' + ModuMarkdown.escapeHtml(error.message) + '</p></div>';
+      $("#currentChapter").textContent = "無法開啟這一話";
+    }
+  }
+
   function goToChapter(index) {
+    if (readingMode === "episodes") {
+      openEpisode(index);
+      closeDrawers();
+      return;
+    }
     const chapter = $("#book-chapter-" + index);
     if (chapter) chapter.scrollIntoView({ behavior: "smooth", block: "start" });
     closeDrawers();
   }
 
   function currentChapterIndex() {
+    if (readingMode === "episodes") return Math.max(0, currentEpisodeIndex);
     let active = 0;
     const top = viewport.getBoundingClientRect().top + 150;
     article.querySelectorAll(".chapter-section").forEach((section) => {
@@ -280,6 +441,7 @@
 
   function saveProgress() {
     if (!currentBook || !chapters.length || restoring) return;
+    if (readingMode === "episodes" && (currentEpisodeIndex < 0 || !$("#episodePicker").hidden)) return;
     const max = viewport.scrollHeight - viewport.clientHeight;
     const index = currentChapterIndex();
     const anchor = readingAnchor();
@@ -297,6 +459,7 @@
 
   function updateProgress() {
     if (!currentBook || !chapters.length) return;
+    if (readingMode === "episodes" && (currentEpisodeIndex < 0 || !$("#episodePicker").hidden)) return;
     const max = viewport.scrollHeight - viewport.clientHeight;
     const value = max <= 0 ? 0 : Math.min(100, viewport.scrollTop / max * 100);
     const index = currentChapterIndex();
@@ -312,6 +475,12 @@
 
   function restoreProgress() {
     const saved = loadProgressStore().books[currentBook.id];
+    if (readingMode === "episodes" && (!saved || !chapters[currentEpisodeIndex] || saved.chapterFile !== chapters[currentEpisodeIndex].file)) {
+      restoring = false;
+      viewport.scrollTop = 0;
+      updateProgress();
+      return;
+    }
     restoring = true;
     const restore = () => {
       const max = viewport.scrollHeight - viewport.clientHeight;
@@ -341,6 +510,8 @@
     loadToken++;
     currentBook = null;
     chapters = [];
+    readingMode = "continuous";
+    currentEpisodeIndex = -1;
     shell.hidden = true;
     shelf.hidden = false;
     closeDrawers();
@@ -348,6 +519,7 @@
     if (updateHistory) {
       const url = new URL(location.href);
       url.searchParams.delete("book");
+      url.searchParams.delete("episode");
       history.pushState({}, "", url);
     }
   }
@@ -377,6 +549,7 @@
   $("#closeLibrary").addEventListener("click", closeDrawers);
   $("#backToShelf").addEventListener("click", () => showShelf());
   $("#backToShelfSide").addEventListener("click", () => showShelf());
+  $("#chooseEpisodes").addEventListener("click", () => showEpisodePicker());
   $("#displayButton").addEventListener("click", () => {
     shell.classList.add("display-open");
     $("#displayPanel").classList.add("open");
@@ -409,8 +582,15 @@
   viewport.addEventListener("scroll", updateProgress, { passive: true });
   window.addEventListener("pagehide", saveProgress);
   window.addEventListener("popstate", () => {
-    const requestedBook = new URL(location.href).searchParams.get("book");
-    if (requestedBook) openBook(requestedBook, false);
+    const url = new URL(location.href);
+    const requestedBook = url.searchParams.get("book");
+    const requestedEpisode = url.searchParams.get("episode") || "";
+    const requestedEntry = requestedBook && findBook(requestedBook);
+    if (requestedEntry && currentBook && currentBook.id === requestedEntry.id && readingMode === "episodes") {
+      const index = chapters.findIndex((chapter) => chapter.file === requestedEpisode);
+      if (index >= 0) openEpisode(index, false);
+      else showEpisodePicker(false);
+    } else if (requestedEntry) openBook(requestedEntry.id, false, requestedEpisode);
     else showShelf(false);
   });
   $$("[data-theme]").forEach((button) => button.addEventListener("click", () => {

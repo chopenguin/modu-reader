@@ -147,6 +147,7 @@
     const book = catalog.books.find((item) => item.id === bookId);
     if (!book) return;
     try {
+      let manifestMissing = false;
       currentBook = book;
       currentBookHandle = await directoryFromPath(libraryHandle, book.directory, false);
       chaptersHandle = await currentBookHandle.getDirectoryHandle("chapters", { create: true });
@@ -155,11 +156,13 @@
         manifest = JSON.parse(await readTextFile(currentBookHandle, manifestName(book)));
       } catch (_) {
         manifest = { title: book.title || "未命名作品", description: book.description || "", chapters: [] };
-        await saveManifest([]);
+        manifestMissing = true;
       }
       $("#bookSettings").hidden = false;
       $("#bookTitle").value = manifest.title || book.title || "未命名作品";
       $("#bookDescription").value = manifest.description || book.description || "";
+      $("#readingMode").value = manifest.readingMode === "episodes" || book.readingMode === "episodes" ? "episodes" : "continuous";
+      if (manifestMissing) await saveManifest([]);
       resetEditor();
       renderBookList();
       await showCurrentCover();
@@ -226,6 +229,7 @@
     if (!currentBook || !currentBookHandle) return;
     manifest.title = $("#bookTitle").value.trim() || manifest.title || "未命名作品";
     manifest.description = $("#bookDescription").value.trim();
+    manifest.readingMode = $("#readingMode").value === "episodes" ? "episodes" : "continuous";
     if (entries) {
       manifest.chapters = entries.map((entry) => ({ title: entry.title, file: "chapters/" + entry.name }));
       manifest.wordCount = entries.reduce((total, entry) => total + Number(entry.wordCount || 0), 0);
@@ -234,6 +238,7 @@
     manifest.updatedAt = new Date().toISOString();
     currentBook.title = manifest.title;
     currentBook.description = manifest.description;
+    currentBook.readingMode = manifest.readingMode;
     currentBook.chapterCount = Array.isArray(manifest.chapters) ? manifest.chapters.length : 0;
     currentBook.wordCount = Number(manifest.wordCount || 0);
     currentBook.readingMinutes = Number(manifest.readingMinutes || 0);
@@ -246,7 +251,7 @@
     if (!currentBook) return;
     await saveManifest(chapterEntries);
     setStatus("作品資料已儲存");
-    showToast("作品名稱與簡介已更新。");
+    showToast("作品名稱、簡介與閱讀方式已更新。");
   }
 
   async function openChapter(name) {
@@ -445,8 +450,8 @@
       await bookHandle.getDirectoryHandle("chapters", { create: true });
       await bookHandle.getDirectoryHandle("images", { create: true });
       const description = $("#newBookDescription").value.trim();
-      await writeTextFile(bookHandle, "book.json", JSON.stringify({ title, description, chapters: [], wordCount: 0, readingMinutes: 0, updatedAt: new Date().toISOString() }, null, 2) + "\n");
-      catalog.books.push({ id, title, description, directory, manifest: directory + "/book.json", cover: "", chapterCount: 0, wordCount: 0, readingMinutes: 0 });
+      await writeTextFile(bookHandle, "book.json", JSON.stringify({ title, description, readingMode: "continuous", chapters: [], wordCount: 0, readingMinutes: 0, updatedAt: new Date().toISOString() }, null, 2) + "\n");
+      catalog.books.push({ id, title, description, readingMode: "continuous", directory, manifest: directory + "/book.json", cover: "", chapterCount: 0, wordCount: 0, readingMinutes: 0 });
       await saveCatalog();
       $("#bookDialog").close();
       $("#newBookTitle").value = "";
@@ -580,6 +585,7 @@
   });
   $("#bookTitle").addEventListener("change", saveBookMetadata);
   $("#bookDescription").addEventListener("change", saveBookMetadata);
+  $("#readingMode").addEventListener("change", saveBookMetadata);
   $("#chooseCover").addEventListener("click", () => $("#coverFile").click());
   $("#coverFile").addEventListener("change", (event) => {
     const file = event.target.files && event.target.files[0];

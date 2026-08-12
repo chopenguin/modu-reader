@@ -50,6 +50,7 @@ $updatedBooks = foreach ($book in @($catalog.books)) {
     else { $null }
     $bookTitle = if ($manifest -and $manifest.title) { [string]$manifest.title } elseif ($book.title) { [string]$book.title } else { "Untitled Book" }
     $bookDescription = if ($manifest -and $manifest.description) { [string]$manifest.description } elseif ($book.description) { [string]$book.description } else { "" }
+    $readingMode = if ($manifest -and $manifest.readingMode -eq "episodes") { "episodes" } elseif ($book.readingMode -eq "episodes") { "episodes" } else { "continuous" }
 
     $files = Get-ChildItem -LiteralPath $chapterRoot -File |
         Where-Object { $_.Extension -match '^\.(md|markdown|txt)$' } |
@@ -77,6 +78,7 @@ $updatedBooks = foreach ($book in @($catalog.books)) {
     $manifestOutput = [ordered]@{
         title = $bookTitle
         description = $bookDescription
+        readingMode = $readingMode
         chapters = @($chapters)
         wordCount = $bookWordCount
         readingMinutes = if ($bookWordCount) { [Math]::Ceiling($bookWordCount / 500) } else { 0 }
@@ -98,6 +100,7 @@ $updatedBooks = foreach ($book in @($catalog.books)) {
         legacyIds = $legacyIds
         title = $bookTitle
         description = $bookDescription
+        readingMode = $readingMode
         directory = $manifestRelative -replace '/book\.json$', ''
         manifest = $manifestRelative
         cover = if ($book.cover) { [string]$book.cover } else { "" }

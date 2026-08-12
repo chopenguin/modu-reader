@@ -66,6 +66,7 @@
         <div class="toolbar-actions">
           <span class="progress-number" id="progressNumber">0%</span>
           <button class="toolbar-button" id="backToShelf">書架</button>
+          <button class="toolbar-button" id="chooseEpisodes" hidden>選話</button>
           <a class="toolbar-button manage-link" href="admin.html">管理書庫</a>
           <button class="toolbar-button" id="searchButton">搜尋</button>
           <button class="toolbar-button" id="displayButton">顯示</button>
@@ -79,6 +80,14 @@
       </div>
 
       <section class="reading-viewport" id="readingViewport">
+        <section class="episode-picker" id="episodePicker" hidden>
+          <div class="episode-picker-heading">
+            <span>EPISODE LIST</span>
+            <h1>選擇一話</h1>
+            <p>每一話會分開閱讀；上次停留的位置會標示在清單中。</p>
+          </div>
+          <div class="episode-list" id="episodeList"></div>
+        </section>
         <article class="novel-article serif" id="novelArticle">
           <div class="loading-state">
             <img src="assets/modu-icon.png" alt="">

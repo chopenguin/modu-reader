@@ -35,6 +35,13 @@
           <div class="book-settings" id="bookSettings" hidden>
           <label>作品名稱<input id="bookTitle" maxlength="80"></label>
           <label>作品簡介<textarea id="bookDescription" maxlength="240" rows="3"></textarea></label>
+          <label>閱讀方式
+            <select id="readingMode">
+              <option value="continuous">章節連續式（一章接一章向下閱讀）</option>
+              <option value="episodes">選話式（進入作品後先選擇一話）</option>
+            </select>
+            <small class="setting-help">此設定會套用到手機閱讀頁；每部作品可以不同。</small>
+          </label>
           <label>書架封面
             <span class="admin-cover" id="adminCover"><i>尚未設定封面</i></span>
             <button class="quiet-button wide" id="chooseCover" type="button">選擇封面圖片</button>
