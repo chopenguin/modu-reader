@@ -43,10 +43,10 @@
       "directory": "books/k-on-college",
       "manifest": "books/k-on-college/book.json",
       "cover": "books/k-on-college/cover.png",
-      "chapterCount": 4,
-      "wordCount": 28908,
-      "readingMinutes": 58
+      "chapterCount": 5,
+      "wordCount": 37458,
+      "readingMinutes": 75
     }
   ],
-  "updatedAt": "2026-08-12T12:00:12.082Z"
+  "updatedAt": "2026-11-27T03:46:16.817Z"
 }
