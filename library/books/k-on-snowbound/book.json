@@ -1,0 +1,62 @@
+{
+  "title": "K-ON！Snowbound",
+  "description": "大學二年級寒假，七人飛往加拿大蒙特婁探望交換留學的真鍋和，在雪國裡重寫屬於八個人的放學後日常。",
+  "readingMode": "continuous",
+  "chapters": [
+    {
+      "title": "序章　和ちゃん那邊現在幾點？",
+      "file": "chapters/00_和ちゃん那邊現在幾點？.md"
+    },
+    {
+      "title": "第一章　七個人和十四隻雪靴",
+      "file": "chapters/01_七個人和十四隻雪靴.md"
+    },
+    {
+      "title": "第二章　真鍋導遊的蒙特婁",
+      "file": "chapters/02_真鍋導遊的蒙特婁.md"
+    },
+    {
+      "title": "第三章　學生會長也會跌倒",
+      "file": "chapters/03_學生會長也會跌倒.md"
+    },
+    {
+      "title": "第四章　不需要導遊的下午",
+      "file": "chapters/04_不需要導遊的下午.md"
+    },
+    {
+      "title": "第五章　地底下的蒙特婁",
+      "file": "chapters/05_地底下的蒙特婁.md"
+    },
+    {
+      "title": "第六章　八個人的雪假",
+      "file": "chapters/06_八個人的雪假.md"
+    },
+    {
+      "title": "第七章　和沒有說的第一個月",
+      "file": "chapters/07_和沒有說的第一個月.md"
+    },
+    {
+      "title": "第八章　不能讓和ちゃん發現",
+      "file": "chapters/08_不能讓和ちゃん發現.md"
+    },
+    {
+      "title": "第九章　給和聽的歌",
+      "file": "chapters/09_給和聽的歌.md"
+    },
+    {
+      "title": "第十章　山頂上有八個人",
+      "file": "chapters/10_山頂上有八個人.md"
+    },
+    {
+      "title": "第十一章　七張回程票",
+      "file": "chapters/11_七張回程票.md"
+    },
+    {
+      "title": "尾聲　雪融化以前",
+      "file": "chapters/12_雪融化以前.md"
+    }
+  ],
+  "wordCount": 36144,
+  "readingMinutes": 73,
+  "updatedAt": "2026-11-28T11:45:04.980Z"
+}

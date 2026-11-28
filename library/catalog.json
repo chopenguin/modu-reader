@@ -46,7 +46,20 @@
       "chapterCount": 5,
       "wordCount": 37458,
       "readingMinutes": 75
+    },
+    {
+      "id": "k-on-snowbound",
+      "legacyIds": [],
+      "title": "K-ON！Snowbound",
+      "description": "大學二年級寒假，七人飛往加拿大蒙特婁探望交換留學的真鍋和，在雪國裡重寫屬於八個人的放學後日常。",
+      "readingMode": "continuous",
+      "directory": "books/k-on-snowbound",
+      "manifest": "books/k-on-snowbound/book.json",
+      "cover": "books/k-on-snowbound/cover.png",
+      "chapterCount": 13,
+      "wordCount": 36144,
+      "readingMinutes": 73
     }
   ],
-  "updatedAt": "2026-11-27T03:46:16.817Z"
+  "updatedAt": "2026-11-28T11:45:04.980Z"
 }
