@@ -14,8 +14,8 @@
       "manifest": "books/k-on-aurora/book.json",
       "cover": "books/k-on-aurora/cover.webp",
       "chapterCount": 14,
-      "wordCount": 95043,
-      "readingMinutes": 191
+      "wordCount": 96309,
+      "readingMinutes": 193
     },
     {
       "id": "k-on-hachiman",
@@ -61,5 +61,5 @@
       "readingMinutes": 74
     }
   ],
-  "updatedAt": "2026-12-06T02:43:43.034Z"
+  "updatedAt": "2026-12-06T13:20:36.277Z"
 }
