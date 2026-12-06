@@ -1,117 +1,47 @@
 # 墨讀多作品 GitHub Pages 閱讀器
 
-這是一個可直接放在 GitHub Pages 的靜態小說書架。電腦負責建立作品、加入 Markdown 章節、設定封面與插入正文圖片；手機只要開啟網站就能選書和閱讀。
+為長篇 Markdown 小說與手機閱讀打造的靜態書架，由 Agent 與指令列腳本直接維護，部署於 GitHub Pages。
 
 ## 資料夾結構
 
 ```text
-github-pages-reader/
-├─ index.html                       書架與手機閱讀頁
-├─ admin.html                       電腦書庫管理頁
-├─ library/
-│  ├─ catalog.json                 全部作品的書架清單
-│  └─ books/
-│     ├─ k-on-aurora/
-│     │  ├─ book.json              Aurora 的章節清單
-│     │  ├─ cover.png              Aurora 封面
-│     │  ├─ chapters/              Aurora 章節
-│     │  └─ images/                Aurora 正文圖片
-│     └─ book-作品代號/
-│        ├─ book.json              該作品的章節清單
-│        ├─ cover.png              該作品封面（副檔名可能不同）
-│        ├─ chapters/              該作品章節
-│        └─ images/                該作品正文圖片
-├─ 更新書庫.cmd                    掃描所有作品並更新清單
-└─ 啟動本機管理.cmd                在電腦 Chrome 開啟管理頁
+reader/
+├─ index.html                         書架與手機閱讀頁
+├─ assets/                            樣式、Markdown 解析與閱讀器腳本
+├─ tools/
+│  └─ sync-library.mjs                跨平台書庫同步、圖片 SHA-256 去重與孤兒圖清理
+├─ tests/
+│  └─ validate.mjs                    書庫結構、字數、圖片存在性與零重複驗證
+└─ library/
+   ├─ catalog.json                    全書架清單（由 sync-library.mjs 自動更新）
+   └─ books/
+      └─ <book-id>/
+         ├─ book.json                 章節清單與字數統計（自動更新）
+         ├─ cover.webp                作品封面（輕量化 WebP）
+         ├─ chapters/                 完成的正文章節（.md）
+         └─ images/                   語意命名且去重後的輕量化插圖（.webp）
 ```
 
-所有作品都使用完全相同的 `library/books/<作品代號>/` 結構。第一本 K-ON! Aurora 沒有例外路徑，新增更多作品時不需要另外判斷第一本。
+## 圖片與空間規範
 
-## 在電腦新增一部作品
+- 原始無損 PNG 保留在本機 `production/`，**不直接放進 GitHub Pages**。
+- `reader/` 內的封面與正文插圖統一採用高畫質 **WebP** 並加上章節前綴命名（避免手動插入造成的 `-2`/`-3` 重複編號）。
+- `tools/sync-library.mjs` 內建 **SHA-256 圖片去重**與 **`--prune-images` 孤兒圖清理**，`tests/validate.mjs` 會強制驗證零重複圖與零孤兒圖。
 
-1. 雙擊 `啟動本機管理.cmd`，保持 PowerShell 視窗開啟。
-2. Chrome 開啟後，按「選擇網站資料夾」。
-3. 選擇最外層的 `github-pages-reader`，不要只選 `library`。
-4. 按左側「＋ 新增作品」。
-5. 輸入作品名稱與簡介，再按「建立作品」。
-6. 在作品資料區按「選擇封面圖片」，選擇 JPG、PNG、GIF 或 WebP。
-7. 按「＋ 加入章節」，一次選擇一個或多個 `.md` 檔案。
-8. 從章節清單選擇正文，即可編輯、儲存或插入圖片。
+## 更新與發布流程
 
-作品名稱、簡介和封面都會顯示在手機書架。章節按檔名中的數字排序，建議使用 `01-第一章.md`、`02-第二章.md`。
+1. 更新 `library/books/<book-id>/chapters/` 與 `images/`。
+2. 執行同步與驗證：
 
-每張書卡會顯示章節數、正文字符數和預估閱讀時間。字符數只計算正文中的 Unicode 文字與數字，會排除 Markdown 標記、空白、標點、圖片和網址；閱讀時間以每分鐘 500 字估算。
-
-### 每部作品的閱讀方式
-
-在電腦管理頁選擇作品後，可於「閱讀方式」設定：
-
-- **章節連續式**：所有章節接續排列，適合 Aurora 這類長篇小說。
-- **選話式**：進入作品後先看到垂直話數清單，點選後只載入該話；清單會標示這台裝置上次讀到哪一話，適合 College 這類逐話連載。
-
-新作品預設為章節連續式。變更設定後需照常 commit 並 push，手機上的 GitHub Pages 才會套用。
-
-## 在正文游標位置插入圖片
-
-1. 在管理頁先選擇作品，再選擇章節。
-2. 在 Markdown 編輯器點一下正文，將游標放到圖片要出現的位置。
-3. 按右上角「在游標位置插入圖片」。
-4. 輸入圖片說明並選擇圖片。
-5. 按「插入圖片」。
-
-圖片會保存到目前作品自己的 `images` 資料夾，正文會插入：
-
-```markdown
-前一段正文。
-
-![雨後的車站月台](../images/station.jpg)
-
-後一段正文。
+```bash
+node tools/sync-library.mjs --prune-images
+node tests/validate.mjs
 ```
 
-## 刪除章節或作品
+3. 推送到 GitHub Pages：
 
-- 選擇一個章節後，按編輯器右上角的「刪除章節」。章節檔案會被刪除，但作品圖片會保留，避免影響其他可能共用該圖片的章節。
-- 選擇一部作品後，在左側作品設定底部按「刪除這部作品」。確認後會刪除該作品整個資料夾，包括封面、全部章節與圖片。
-- 兩種刪除都無法從管理頁復原。完成後仍要執行 `git add -A`、commit 與 push，GitHub Pages 才會同步刪除。
-
-## 手機閱讀與進度
-
-打開 `https://chopenguin.github.io/modu-reader/` 後會先看到書架：
-
-- 點作品封面進入該書。
-- 「書架」按鈕可返回選擇其他作品。
-- 每部作品分別保存閱讀位置。
-- 瀏覽器的 `localStorage` 會記錄作品代號、章節檔案、正文區塊、區塊內偏移及全書百分比。
-- 顯示主題、字體、字級、行距和欄寬仍只保存在目前裝置。
-
-閱讀資料不會上傳到 GitHub，也不會在不同手機之間同步。清除瀏覽器網站資料後，該裝置的進度會消失。
-
-## 本機預覽
-
-管理頁上方的「查看閱讀頁」可以預覽書架。不要直接雙擊 `index.html`，瀏覽器通常不允許本機 HTML 自動讀取其他 Markdown 與 JSON 檔案。
-
-若你直接在資料夾中加入、修改或改名章節，可以雙擊 `更新書庫.cmd`，它會更新所有作品的章節清單、書架章數、字數與閱讀時間。使用管理頁儲存章節時也會自動重新統計目前作品。
-
-## 發布更新到 GitHub
-
-管理與預覽完成後，在本資料夾開啟 PowerShell：
-
-```powershell
+```bash
 git add -A
-git commit -m "更新小說書架"
-git push
+git commit -m "更新書庫內容"
+git push origin main
 ```
-
-GitHub Pages 會在 push 後重新發布。網站是公開的，不要放入不希望他人取得的小說、筆記或私人圖片。
-
-## 支援的 Markdown
-
-- `#` 到 `######` 標題
-- 粗體、斜體、刪除線、行內程式碼
-- 引言、分隔線、編號與項目清單
-- 程式碼區塊
-- 網頁連結
-- Markdown 圖片
-
-閱讀頁另有章節目錄、目前作品全文搜尋、圖片放大、三種主題、字型、字級、行距及欄寬設定。

@@ -124,7 +124,7 @@
     document.title = "墨讀｜" + (catalog.title || "我的小說書架");
     const store = loadProgressStore();
     if (!catalog.books.length) {
-      $("#bookGrid").innerHTML = '<div class="shelf-empty"><h2>書架還是空的</h2><p>請在電腦管理頁新增第一部作品。</p><a href="admin.html">前往管理書庫</a></div>';
+      $("#bookGrid").innerHTML = '<div class="shelf-empty"><h2>書架還是空的</h2><p>請將作品放入 library/books/ 並執行同步腳本。</p></div>';
       return;
     }
     $("#bookGrid").innerHTML = catalog.books.map((book) => {
@@ -168,7 +168,7 @@
       }
     } catch (error) {
       $("#bookGrid").innerHTML = '<div class="shelf-empty"><h2>書架尚未準備好</h2><p>' +
-        ModuMarkdown.escapeHtml(error.message) + '</p><a href="admin.html">前往管理書庫</a></div>';
+        ModuMarkdown.escapeHtml(error.message) + '</p></div>';
     }
   }
 
@@ -245,7 +245,7 @@
       }
     } catch (error) {
       article.innerHTML = '<div class="error-state"><h1>作品尚未準備好</h1><p>' +
-        ModuMarkdown.escapeHtml(error.message) + "。請在電腦管理頁確認章節與作品資料。</p></div>";
+        ModuMarkdown.escapeHtml(error.message) + "。請確認章節與書庫清單是否已同步。</p></div>";
       $("#currentChapter").textContent = "無法開啟作品";
     }
   }

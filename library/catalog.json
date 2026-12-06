@@ -12,10 +12,10 @@
       "readingMode": "continuous",
       "directory": "books/k-on-aurora",
       "manifest": "books/k-on-aurora/book.json",
-      "cover": "books/k-on-aurora/cover.png",
+      "cover": "books/k-on-aurora/cover.webp",
       "chapterCount": 14,
-      "wordCount": 93077,
-      "readingMinutes": 187
+      "wordCount": 95043,
+      "readingMinutes": 191
     },
     {
       "id": "k-on-hachiman",
@@ -27,7 +27,7 @@
       "readingMode": "continuous",
       "directory": "books/k-on-hachiman",
       "manifest": "books/k-on-hachiman/book.json",
-      "cover": "books/k-on-hachiman/cover.png",
+      "cover": "books/k-on-hachiman/cover.webp",
       "chapterCount": 8,
       "wordCount": 26505,
       "readingMinutes": 54
@@ -42,7 +42,7 @@
       "readingMode": "episodes",
       "directory": "books/k-on-college",
       "manifest": "books/k-on-college/book.json",
-      "cover": "books/k-on-college/cover.png",
+      "cover": "books/k-on-college/cover.webp",
       "chapterCount": 5,
       "wordCount": 37458,
       "readingMinutes": 75
@@ -55,11 +55,11 @@
       "readingMode": "continuous",
       "directory": "books/k-on-snowbound",
       "manifest": "books/k-on-snowbound/book.json",
-      "cover": "books/k-on-snowbound/cover.png",
+      "cover": "books/k-on-snowbound/cover.webp",
       "chapterCount": 13,
       "wordCount": 36623,
       "readingMinutes": 74
     }
   ],
-  "updatedAt": "2026-12-01T12:25:52.466Z"
+  "updatedAt": "2026-12-06T02:43:43.034Z"
 }

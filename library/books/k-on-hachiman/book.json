@@ -1,42 +1,42 @@
 {
-    "title":  "K-ON！hachiman",
-    "description":  "延續K-ON！aurora 梓、憂和純三人的畢業旅行",
-    "readingMode":  "continuous",
-    "chapters":  [
-                     {
-                         "title":  "序章　三張不同的車票",
-                         "file":  "chapters/00_三張不同的車票.md"
-                     },
-                     {
-                         "title":  "第一章　輪到梓站中間",
-                         "file":  "chapters/01_輪到梓站中間.md"
-                     },
-                     {
-                         "title":  "第二章　計畫外的一小時",
-                         "file":  "chapters/02_計畫外的一小時.md"
-                     },
-                     {
-                         "title":  "第三章　三個人的行程",
-                         "file":  "chapters/03_三個人的行程.md"
-                     },
-                     {
-                         "title":  "第四章　三人房裡的夜晚",
-                         "file":  "chapters/04_三人房裡的夜晚.md"
-                     },
-                     {
-                         "title":  "第五章　沒有極光的湖",
-                         "file":  "chapters/05_沒有極光的湖.md"
-                     },
-                     {
-                         "title":  "第六章　三個人都在",
-                         "file":  "chapters/06_三個人都在.md"
-                     },
-                     {
-                         "title":  "尾聲　照片以外的下一次",
-                         "file":  "chapters/07_照片以外的下一次.md"
-                     }
-                 ],
-    "wordCount":  26505,
-    "readingMinutes":  54,
-    "updatedAt":  "2026-08-12T11:52:00.8166993Z"
+  "title": "K-ON！hachiman",
+  "description": "延續K-ON！aurora 梓、憂和純三人的畢業旅行",
+  "readingMode": "continuous",
+  "chapters": [
+    {
+      "title": "序章　三張不同的車票",
+      "file": "chapters/00_三張不同的車票.md"
+    },
+    {
+      "title": "第一章　輪到梓站中間",
+      "file": "chapters/01_輪到梓站中間.md"
+    },
+    {
+      "title": "第二章　計畫外的一小時",
+      "file": "chapters/02_計畫外的一小時.md"
+    },
+    {
+      "title": "第三章　三個人的行程",
+      "file": "chapters/03_三個人的行程.md"
+    },
+    {
+      "title": "第四章　三人房裡的夜晚",
+      "file": "chapters/04_三人房裡的夜晚.md"
+    },
+    {
+      "title": "第五章　沒有極光的湖",
+      "file": "chapters/05_沒有極光的湖.md"
+    },
+    {
+      "title": "第六章　三個人都在",
+      "file": "chapters/06_三個人都在.md"
+    },
+    {
+      "title": "尾聲　照片以外的下一次",
+      "file": "chapters/07_照片以外的下一次.md"
+    }
+  ],
+  "wordCount": 26505,
+  "readingMinutes": 54,
+  "updatedAt": "2026-12-06T02:43:42.988Z"
 }
