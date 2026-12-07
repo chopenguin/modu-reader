@@ -4,27 +4,11 @@
   "readingMode": "episodes",
   "chapters": [
     {
-      "title": "第一話　二十分鐘的放學後",
-      "file": "chapters/01_第一話_二十分鐘的放學後.md"
-    },
-    {
-      "title": "第二話　四個人的一格",
-      "file": "chapters/02_第二話_四個人的一格.md"
-    },
-    {
-      "title": "第三話　兩間房的晚安",
-      "file": "chapters/03_第三話_兩間房的晚安.md"
-    },
-    {
-      "title": "第四話　今天上了什麼課？",
-      "file": "chapters/04_第四話_今天上了什麼課.md"
-    },
-    {
-      "title": "第五話　六十分鐘的放學後",
-      "file": "chapters/05_第五話_六十分鐘的放學後.md"
+      "title": "第一話　入寮！",
+      "file": "chapters/01_第一話_入寮.md"
     }
   ],
-  "wordCount": 37458,
-  "readingMinutes": 75,
-  "updatedAt": "2026-12-06T13:33:02.874Z"
+  "wordCount": 11070,
+  "readingMinutes": 23,
+  "updatedAt": "2026-12-07T12:02:22.395Z"
 }
