@@ -44,7 +44,7 @@
       "manifest": "books/k-on-college/book.json",
       "cover": "books/k-on-college/cover.webp",
       "chapterCount": 1,
-      "wordCount": 11070,
+      "wordCount": 11065,
       "readingMinutes": 23
     },
     {
@@ -61,5 +61,5 @@
       "readingMinutes": 74
     }
   ],
-  "updatedAt": "2026-12-07T12:02:22.414Z"
+  "updatedAt": "2026-12-08T12:38:44.748Z"
 }
